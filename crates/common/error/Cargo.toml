@@ -1,6 +1,6 @@
 [package]
-name = "rsketch-error"
-version.workspace = true
+name = "ytmusicapi-error"
+version = "0.0.1"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ homepage.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
-description = "Error types and handling utilities for rsketch"
+description = "Error types and handling utilities for ytmusicapi"
 
 [dependencies]
 http = { workspace = true }

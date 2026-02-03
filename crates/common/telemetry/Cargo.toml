@@ -1,6 +1,6 @@
 [package]
-name = "rsketch-common-telemetry"
-version.workspace = true
+name = "ytmusicapi-common-telemetry"
+version = "0.0.1"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ homepage.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
-description = "Telemetry utilities for rsketch: logging, tracing, panic hooks"
+description = "Telemetry utilities for ytmusicapi: logging, tracing, panic hooks"
 
 [features]
 tokio-console = ["console-subscriber", "tokio/tracing"]

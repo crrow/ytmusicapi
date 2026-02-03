@@ -1,7 +1,7 @@
 [package]
-name = "rsketch-cmd"
+name = "ytmusicapi-cmd"
 authors.workspace = true
-version.workspace = true
+version = "0.0.1"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -9,7 +9,7 @@ homepage.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
-description = "Command-line interface for rsketch"
+description = "Command-line interface for ytmusicapi"
 
 [package.metadata.wix]
 upgrade-guid = "3FAE8A69-CCE2-441B-81F1-C9E84D108D7C"
@@ -21,7 +21,7 @@ eula = false
 
 # Binary definition for cargo-dist
 [[bin]]
-name = "rsketch"
+name = "ytmusicapi"
 path = "src/main.rs"
 
 [dependencies]
@@ -29,8 +29,6 @@ chrono = { workspace = true }
 clap = { version = "4.4.16", features = ["derive"] }
 ctrlc = "3.4.2"
 human-panic = "2.0.0"
-rsketch-app = { workspace = true }
-rsketch-common-runtime = { workspace = true }
 shadow-rs = "1.2.1"
 snafu.workspace = true
 

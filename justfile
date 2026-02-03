@@ -6,7 +6,7 @@ set dotenv-filename := ".env.local"
 RUST_TOOLCHAIN := `grep 'channel = ' rust-toolchain.toml | cut -d '"' -f 2`
 TARGET_PLATFORM := env("TARGET_PLATFORM", "linux/arm64")
 DISTRI_PLATFORM := env("DISTRI_PLATFORM", "ubuntu")
-DOCKER_TAG := env("DOCKER_TAG", "rsketch:latest")
+DOCKER_TAG := env("DOCKER_TAG", "ytmusicapi:latest")
 
 # ========================================================================================
 # Default Recipe & Help
@@ -15,7 +15,7 @@ DOCKER_TAG := env("DOCKER_TAG", "rsketch:latest")
 [group("📒 Help")]
 [private]
 default:
-    @just --list --list-heading '🦀 rsketch justfile manual page:\n'
+    @just --list --list-heading '🦀 ytmusicapi justfile manual page:\n'
 
 [doc("show help")]
 [group("📒 Help")]
@@ -36,7 +36,7 @@ env:
 
 [doc("run `cargo fmt` to format Rust code")]
 [group("👆 Code Quality")]
-fmt: fmt-proto
+fmt:
     @echo "🔧 Formatting Rust code..."
     cargo +nightly fmt --all
     @echo "🔧 Formatting TOML files..."
@@ -46,13 +46,6 @@ fmt: fmt-proto
     @echo "🔧 Formatting with hawkeye..."
     hawkeye format
     @echo "✅ All formatting complete!"
-
-[doc("format protobuf files")]
-[group("👆 Code Quality")]
-[working-directory: 'api']
-fmt-proto:
-    @echo "🔧 Formatting protobuf files..."
-    buf format -w
 
 [doc("run `cargo fmt` in check mode")]
 [group("👆 Code Quality")]
@@ -101,11 +94,6 @@ lint:
     cargo deny check
     @echo "✅ All linting checks passed!"
 
-[doc("run `fmt` `clippy` `check` `test` at once")]
-[group("👆 Code Quality")]
-pre-commit: fmt clippy check test
-    @echo "✅ All pre-commit checks passed!"
-
 [doc("clean build artifacts")]
 [group("👆 Code Quality")]
 clean:
@@ -122,19 +110,19 @@ cloc:
 # Build
 # ========================================================================================
 
-[doc("build rsketch binary")]
+[doc("build ytmusicapi binary")]
 [group("🔨 Build")]
 build:
-    @echo "🔨 Building rsketch..."
-    cargo build -p rsketch-cmd
+    @echo "🔨 Building ytmusicapi..."
+    cargo build -p ytmusicapi-cmd
     @echo "📦 Moving binary to bin/ directory..."
-    mkdir -p bin/ && cp target/debug/rsketch bin/
+    mkdir -p bin/ && cp target/debug/ytmusicapi bin/
 
 [doc("build in release mode")]
 [group("🔨 Build")]
 build-release:
-    @echo "🔨 Building rsketch (release mode)..."
-    cargo build -p rsketch-cmd --release
+    @echo "🔨 Building ytmusicapi (release mode)..."
+    cargo build -p ytmusicapi-cmd --release
 
 # ========================================================================================
 # Release & Changelog
@@ -179,17 +167,6 @@ release version:
     @git push origin {{ version }}
 
 # ========================================================================================
-# Protobuf/gRPC
-# ========================================================================================
-
-[doc("generate code from protobuf definitions")]
-[group("🔌 Protobuf")]
-[working-directory: 'api']
-proto:
-    @echo "🔌 Generating code from protobuf..."
-    buf generate
-
-# ========================================================================================
 # Documentation
 # ========================================================================================
 
@@ -218,41 +195,9 @@ docs-open:
 [doc("run the binary")]
 [group("🏃 Running")]
 run:
-    @echo "🏃 Running rsketch binary..."
+    @echo "🏃 Running ytmusicapi binary..."
     cargo run --package binary hello
-
-[doc("run hello-world example")]
-[group("🏃 Running")]
-example-hello:
-    @echo "🏃 Running hello-world example..."
-    cargo run --example hello-world
-
-# ========================================================================================
-# Docker
-# ========================================================================================
-
-[doc("build Docker image")]
-[group("🐳 Docker")]
-build-docker:
-    @echo "🐳 Building Docker image..."
-    docker buildx build \
-        --build-arg RUST_TOOLCHAIN={{RUST_TOOLCHAIN}} \
-        --tag {{DOCKER_TAG}} \
-        --file docker/Dockerfile \
-        --output type=docker \
-        .
-
-[doc("build Docker image for multiple platforms")]
-[group("🐳 Docker")]
-build-docker-multiarch:
-    @echo "🐳 Building multi-arch Docker image..."
-    docker buildx build \
-        --platform linux/amd64,linux/arm64 \
-        --build-arg RUST_TOOLCHAIN={{RUST_TOOLCHAIN}} \
-        --tag {{DOCKER_TAG}} \
-        --file docker/Dockerfile \
-        .
-
+    
 # ========================================================================================
 # Development Tools
 # ========================================================================================
@@ -263,8 +208,3 @@ deps-update:
     @echo "📦 Updating dependencies..."
     ./scripts/update-deps.sh
 
-[doc("run GitHub Actions locally with act")]
-[group("🔧 Development")]
-act:
-    @echo "🎬 Running GitHub Actions locally..."
-    ./scripts/ci-act.sh check-all

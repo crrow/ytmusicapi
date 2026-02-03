@@ -1,10 +1,10 @@
 [workspace.package]
-version = "0.0.17"
+version = "0.0.1"
 edition = "2024"
 license = "Apache-2.0"
 authors = ["crrow"]
-repository = "https://github.com/crrow/rsketch"
-homepage = "https://github.com/crrow/rsketch"
+repository = "https://github.com/crrow/ytmusicapi"
+homepage = "https://github.com/crrow/ytmusicapi"
 readme = "README.md"
 keywords = ["rust", "template", "server"]
 categories = ["development-tools"]
@@ -30,16 +30,10 @@ missing_errors_doc = "allow"
 [workspace]
 resolver = "3"
 members = [
-    "api",
-    "crates/app",
     "crates/cmd",
     "crates/common/base",
     "crates/common/error",
-    "crates/common/runtime",
-    "crates/common/storage/queue",
     "crates/common/telemetry",
-    "crates/common/worker",
-    "crates/server",
 ]
 
 [workspace.dependencies]
@@ -80,15 +74,10 @@ tracing-subscriber = "^0.3"
 validator = "0.20"
 
 # Internal workspace crates (use =version to keep in sync with workspace version)
-rsketch-api = { version = "=0.0.17", path = "api" }
-rsketch-app = { version = "=0.0.17", path = "crates/app" }
-rsketch-base = { version = "=0.0.17", path = "crates/common/base" }
-rsketch-cmd = { version = "=0.0.17", path = "crates/cmd" }
-rsketch-common-runtime = { version = "=0.0.17", path = "crates/common/runtime" }
-rsketch-common-telemetry = { version = "=0.0.17", path = "crates/common/telemetry" }
-rsketch-common-worker = { version = "=0.0.17", path = "crates/common/worker" }
-rsketch-error = { version = "=0.0.17", path = "crates/common/error" }
-rsketch-server = { version = "=0.0.17", path = "crates/server" }
+ytmusicapi-base = { path = "crates/common/base" }
+ytmusicapi-cmd = { path = "crates/cmd" }
+ytmusicapi-common-telemetry = { path = "crates/common/telemetry" }
+ytmusicapi-error = { path = "crates/common/error" }
 
 # Config for 'cargo dist'
 [workspace.metadata.dist]

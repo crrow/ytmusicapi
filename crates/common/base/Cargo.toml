@@ -1,6 +1,6 @@
 [package]
-name = "rsketch-base"
-version.workspace = true
+name = "ytmusicapi-base"
+version = "0.0.1"
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ homepage.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
-description = "Base utilities and common types for rsketch"
+description = "Base utilities and common types for ytmusicapi"
 
 [dependencies]
 derive_more = { workspace = true }

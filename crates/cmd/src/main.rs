@@ -13,16 +13,14 @@
 // limitations under the License.
 
 use clap::{Args, Parser, Subcommand};
-use rsketch_common_runtime::{GlobalRuntimeOptions, block_on_background, init_global_runtimes};
 use snafu::Whatever;
 
 mod build_info;
-use rsketch_app::AppConfig;
 
 #[derive(Debug, Parser)]
 #[clap(
-name = "rsketch",
-about= "rsketch-cmd",
+name = "ytmusicapi",
+about= "ytmusicapi-cmd",
 author = build_info::AUTHOR,
 version = build_info::FULL_VERSION)]
 struct Cli {
@@ -33,32 +31,17 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Commands {
     Hello(HelloArgs),
-    Server(ServerArgs),
 }
 
 #[derive(Debug, Clone, Args)]
 #[command(flatten_help = true)]
 #[command(about = "Print hello")]
-#[command(long_about = "Print hello.\n\nExamples:\n  rsketch hello")]
+#[command(long_about = "Print hello.\n\nExamples:\n  ytmusicapi hello")]
 struct HelloArgs {}
 
 impl HelloArgs {
     fn run() {
         println!("Hello, world!");
-    }
-}
-
-#[derive(Debug, Clone, Args)]
-#[command(flatten_help = true)]
-#[command(about = "Start the rsketch server")]
-#[command(long_about = "Start the rsketch server.\n\nExamples:\n  rsketch server")]
-struct ServerArgs {}
-
-impl ServerArgs {
-    fn run() -> Result<(), Whatever> {
-        let app = AppConfig::default().open();
-        init_global_runtimes(&GlobalRuntimeOptions::default());
-        block_on_background(app.run())
     }
 }
 
@@ -69,6 +52,5 @@ fn main() -> Result<(), Whatever> {
             HelloArgs::run();
             Ok(())
         }
-        Commands::Server(_) => ServerArgs::run(),
     }
 }
