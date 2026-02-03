@@ -1,0 +1,3 @@
+[submodule "python/ytmusicapi"]
+	path = python/ytmusicapi
+	url = https://github.com/sigma67/ytmusicapi.git
