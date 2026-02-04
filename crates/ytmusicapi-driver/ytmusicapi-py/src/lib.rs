@@ -42,7 +42,6 @@ impl YTMusic {
             Ok(AccountInfoResponse::Source(response))
         } else {
             // Python has already parsed it, just deserialize into AccountInfo
-            debug!("Response JSON: {}", response);
             let parsed = serde_json::from_value(response)
                 .map_err(|source| Error::ParseResponse { source })?;
             Ok(AccountInfoResponse::Parsed(parsed))

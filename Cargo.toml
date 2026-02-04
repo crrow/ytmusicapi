@@ -36,7 +36,7 @@ members = [
     "crates/common/telemetry",
     "crates/ytmusicapi-sys",
     "crates/ytmusicapi-paths",
-    "crates/ytmusicapi",
+    "crates/ytmusicapi-driver/ytmusicapi-py",
     "crates/ytmusicapi-types",
 ]
 
@@ -85,6 +85,9 @@ ytmusicapi-cmd = { path = "crates/cmd" }
 ytmusicapi-common-telemetry = { path = "crates/common/telemetry" }
 ytmusicapi-error = { path = "crates/common/error" }
 ytmusicapi-paths = { path = "crates/ytmusicapi-paths" }
+ytmusicapi-py = { path = "crates/ytmusicapi-driver/ytmusicapi-py" }
+ytmusicapi-sys = { path = "crates/ytmusicapi-sys" }
+ytmusicapi-types = { path = "crates/ytmusicapi-types" }
 
 # Config for 'cargo dist'
 [workspace.metadata.dist]

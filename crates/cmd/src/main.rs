@@ -68,7 +68,7 @@ impl GetAccountInfoArgs {
         let cookie = fs::read_to_string(&cookie_path)
             .with_context(|| format!("Failed to read cookie file at {}", cookie_path.display()))?;
 
-        let client = ytmusicapi::YTMusic::new(&cookie)
+        let client = ytmusicapi_py::YTMusic::new(&cookie)
             .context("Failed to initialize YouTube Music client")?;
 
         let info = client
@@ -77,7 +77,7 @@ impl GetAccountInfoArgs {
 
         let output = serde_json::to_string_pretty(&info).context("Failed to serialize output")?;
 
-        println!("{output}");
+        println!("get_account_info {output}");
 
         Ok(())
     }
