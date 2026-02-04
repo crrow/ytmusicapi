@@ -41,7 +41,9 @@ use tracing_appender::{
     rolling::{RollingFileAppender, Rotation},
 };
 use tracing_log::LogTracer;
-use tracing_subscriber::{EnvFilter, Registry, filter, layer::SubscriberExt, prelude::*};
+use tracing_subscriber::{
+    EnvFilter, Registry, filter, fmt::format::FmtSpan, layer::SubscriberExt, prelude::*,
+};
 
 use crate::tracing_sampler::{TracingSampleOptions, create_sampler};
 
@@ -122,6 +124,7 @@ pub static RELOAD_HANDLE: OnceCell<tracing_subscriber::reload::Handle<filter::Ta
 /// the logging infrastructure, including output destinations, formats,
 /// OpenTelemetry integration, and performance tuning options.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, SmartDefault, Builder)]
+#[builder(on(String, into))]
 #[serde(default)]
 pub struct LoggingOptions {
     /// Directory path for storing log files.
@@ -131,6 +134,7 @@ pub struct LoggingOptions {
     /// logging will be used. The directory will be created if it doesn't
     /// exist.
     #[default = ""]
+    #[builder(default)]
     pub dir: String,
 
     /// Log level filter string.
@@ -147,6 +151,7 @@ pub struct LoggingOptions {
     /// - `Json`: Machine-parseable JSON format ideal for log aggregation
     ///   systems
     #[serde(default, deserialize_with = "empty_string_as_default")]
+    #[builder(default)]
     pub log_format: LogFormat,
 
     /// Maximum number of rotated log files to retain.
@@ -155,6 +160,7 @@ pub struct LoggingOptions {
     /// when this limit is reached. Default is 720 files (30 days of hourly
     /// logs). This applies to both main logs and error-specific logs.
     #[default = 720]
+    #[builder(default = 720)]
     pub max_log_files: usize,
 
     /// Whether to output logs to stdout in addition to files.
@@ -162,6 +168,7 @@ pub struct LoggingOptions {
     /// When true, logs will be written to both stdout and files (if file
     /// logging is enabled). When false, logs only go to files. Default is true.
     #[default = true]
+    #[builder(default = true)]
     pub append_stdout: bool,
 
     /// Enable OpenTelemetry Protocol (OTLP) tracing integration.
@@ -170,6 +177,7 @@ pub struct LoggingOptions {
     /// backend like Jaeger, Tempo, or other observability platforms.
     /// Default is false.
     #[default = false]
+    #[builder(default = false)]
     pub enable_otlp_tracing: bool,
 
     /// Custom OTLP endpoint URL.
@@ -202,6 +210,7 @@ pub struct LoggingOptions {
     /// Only applies when using HTTP export protocol.
     #[serde(skip_serializing_if = "HashMap::is_empty")]
     #[default(_code = "HashMap::new()")]
+    #[builder(default)]
     pub otlp_headers: HashMap<String, String>,
 }
 
@@ -467,6 +476,7 @@ pub fn init_global_logging(
                         .with_ansi(std::io::stdout().is_terminal())
                         .with_current_span(true)
                         .with_span_list(true)
+                        .with_span_events(FmtSpan::CLOSE)
                         .boxed(),
                 )
             } else {
@@ -474,6 +484,7 @@ pub fn init_global_logging(
                     tracing_subscriber::fmt::Layer::new()
                         .with_writer(writer)
                         .with_ansi(std::io::stdout().is_terminal())
+                        .with_span_events(FmtSpan::CLOSE)
                         .boxed(),
                 )
             }
@@ -486,7 +497,7 @@ pub fn init_global_logging(
         } else {
             let rolling_appender = RollingFileAppender::builder()
                 .rotation(Rotation::HOURLY)
-                .filename_prefix("ytmusicapi")
+                .filename_prefix("rsketch")
                 .max_log_files(opts.max_log_files)
                 .build(&opts.dir)
                 .unwrap_or_else(|e| {
@@ -506,6 +517,7 @@ pub fn init_global_logging(
                         .with_ansi(false)
                         .with_current_span(true)
                         .with_span_list(true)
+                        .with_span_events(FmtSpan::CLOSE)
                         .boxed(),
                 )
             } else {
@@ -513,6 +525,7 @@ pub fn init_global_logging(
                     tracing_subscriber::fmt::Layer::new()
                         .with_writer(writer)
                         .with_ansi(false)
+                        .with_span_events(FmtSpan::CLOSE)
                         .boxed(),
                 )
             }
@@ -523,7 +536,7 @@ pub fn init_global_logging(
         } else {
             let rolling_appender = RollingFileAppender::builder()
                 .rotation(Rotation::HOURLY)
-                .filename_prefix("ytmusicapi-err")
+                .filename_prefix("rsketch-err")
                 .max_log_files(opts.max_log_files)
                 .build(&opts.dir)
                 .unwrap_or_else(|e| {
@@ -634,7 +647,7 @@ pub fn init_global_logging(
                         .build(),
                 )
                 .build();
-            let tracer = provider.tracer("ytmusicapi");
+            let tracer = provider.tracer("rsketch");
 
             tracing::subscriber::set_global_default(
                 subscriber.with(tracing_opentelemetry::layer().with_tracer(tracer)),

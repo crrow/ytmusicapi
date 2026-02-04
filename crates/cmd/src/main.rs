@@ -12,8 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use std::fs;
+
+use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
-use snafu::Whatever;
+use tracing::info;
 
 mod build_info;
 
@@ -31,6 +34,7 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Commands {
     Hello(HelloArgs),
+    GetAccountInfo(GetAccountInfoArgs),
 }
 
 #[derive(Debug, Clone, Args)]
@@ -45,12 +49,65 @@ impl HelloArgs {
     }
 }
 
-fn main() -> Result<(), Whatever> {
+#[derive(Debug, Clone, Args)]
+#[command(flatten_help = true)]
+#[command(about = "Get account info for the authenticated user")]
+#[command(
+    long_about = "Get account info for the authenticated user.\n\nExamples:\n  ytmusicapi \
+                  get-account-info"
+)]
+struct GetAccountInfoArgs {
+    #[arg(long, short, help = "Print the raw account menu response JSON.")]
+    source: bool,
+}
+
+impl GetAccountInfoArgs {
+    fn run(self) -> Result<()> {
+        let cookie_path = ytmusicapi_paths::config_dir().join("cookie.txt");
+
+        let cookie = fs::read_to_string(&cookie_path)
+            .with_context(|| format!("Failed to read cookie file at {}", cookie_path.display()))?;
+
+        let client = ytmusicapi::YTMusic::new(&cookie)
+            .context("Failed to initialize YouTube Music client")?;
+
+        let info = client
+            .get_account_info(self.source)
+            .context("Failed to fetch account info")?;
+
+        let output = serde_json::to_string_pretty(&info).context("Failed to serialize output")?;
+
+        println!("{output}");
+
+        Ok(())
+    }
+}
+
+fn main() {
+    // Initialize tracing subscriber
+    let _guards = ytmusicapi_common_telemetry::logging::init_global_logging(
+        "ytmusicapi",
+        &ytmusicapi_common_telemetry::logging::LoggingOptions::builder()
+            .dir(ytmusicapi_paths::logs_dir().to_string_lossy().to_string())
+            .append_stdout(true) // Always output to stdout for easier debugging
+            .level("ytmusicapi=debug".to_string()) // Set debug level to see instrument logs
+            .build(),
+        &ytmusicapi_common_telemetry::logging::TracingOptions::default(),
+        None,
+    );
+    info!("Starting ytmusicapi-cmd...");
+
     let cli = Cli::parse();
-    match cli.commands {
+    let result = match cli.commands {
         Commands::Hello(_) => {
             HelloArgs::run();
             Ok(())
         }
+        Commands::GetAccountInfo(args) => args.run(),
+    };
+
+    if let Err(err) = result {
+        eprintln!("{err}");
+        std::process::exit(1);
     }
 }

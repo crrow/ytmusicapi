@@ -1,4 +1,5 @@
 # Load environment variables from .env.local if it exists
+
 set dotenv-load
 set dotenv-filename := ".env.local"
 
@@ -7,6 +8,7 @@ RUST_TOOLCHAIN := `grep 'channel = ' rust-toolchain.toml | cut -d '"' -f 2`
 TARGET_PLATFORM := env("TARGET_PLATFORM", "linux/arm64")
 DISTRI_PLATFORM := env("DISTRI_PLATFORM", "ubuntu")
 DOCKER_TAG := env("DOCKER_TAG", "ytmusicapi:latest")
+PYO3_PYTHON := `uv python find 3.10`
 
 # ========================================================================================
 # Default Recipe & Help
@@ -29,6 +31,7 @@ env:
     @echo "  TARGET_PLATFORM: {{TARGET_PLATFORM}}"
     @echo "  DISTRI_PLATFORM: {{DISTRI_PLATFORM}}"
     @echo "  DOCKER_TAG: {{DOCKER_TAG}}"
+    @echo "  PYO3_PYTHON: {{PYO3_PYTHON}}"
 
 # ========================================================================================
 # Code Quality
@@ -73,7 +76,7 @@ alias c := check
 [group("👆 Code Quality")]
 test:
     @echo "🧪 Running tests with nextest..."
-    cargo nextest run --workspace --all-features
+    PYO3_PYTHON={{PYO3_PYTHON}} cargo nextest run --workspace --all-features
 
 alias t := test
 
@@ -114,7 +117,7 @@ cloc:
 [group("🔨 Build")]
 build:
     @echo "🔨 Building ytmusicapi..."
-    cargo build -p ytmusicapi-cmd
+    PYO3_PYTHON={{PYO3_PYTHON}} cargo build -p ytmusicapi-cmd
     @echo "📦 Moving binary to bin/ directory..."
     mkdir -p bin/ && cp target/debug/ytmusicapi bin/
 
@@ -123,6 +126,13 @@ build:
 build-release:
     @echo "🔨 Building ytmusicapi (release mode)..."
     cargo build -p ytmusicapi-cmd --release
+
+[doc("test ytmusicapi-sys in Docker")]
+[group("🔨 Build")]
+docker-test-sys:
+    @echo "🐳 Building and testing ytmusicapi-sys in Docker..."
+    docker build -f docker/ytmusicapi-sys.dockerfile -t ytmusicapi-sys-test .
+    @echo "✅ Docker test successful!"
 
 # ========================================================================================
 # Release & Changelog
@@ -192,11 +202,11 @@ docs-open:
 # Running & Examples
 # ========================================================================================
 
-[doc("run the binary")]
+[doc("run the ytmusicapi binary")]
 [group("🏃 Running")]
-run:
+run cmd *args:
     @echo "🏃 Running ytmusicapi binary..."
-    cargo run --package binary hello
+    PYO3_PYTHON={{PYO3_PYTHON}} cargo run --package ytmusicapi-cmd -- {{ cmd }} {{ args }} 
     
 # ========================================================================================
 # Development Tools
@@ -208,3 +218,7 @@ deps-update:
     @echo "📦 Updating dependencies..."
     ./scripts/update-deps.sh
 
+[doc("generate Rust types from Python test JSON files")]
+[group("🔧 Development")]
+codegen:
+    ./scripts/codegen.sh

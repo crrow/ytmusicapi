@@ -1,0 +1,22 @@
+[package]
+name = "ytmusicapi"
+version = "0.0.1"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+snafu.workspace = true
+tracing.workspace = true
+ytmusicapi-sys = { path = "../ytmusicapi-sys" }
+ytmusicapi-types = { path = "../ytmusicapi-types" }
