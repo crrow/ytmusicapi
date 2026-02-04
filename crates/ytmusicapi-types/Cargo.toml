@@ -11,8 +11,13 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
+derive_more.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[build-dependencies]
+proc-macro2 = "1.0"
+quote = "1.0"
 
 [lints]
 workspace = true

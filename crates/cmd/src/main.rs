@@ -16,7 +16,7 @@ use std::fs;
 
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
-use tracing::info;
+use tracing::{debug, info};
 
 mod build_info;
 
@@ -35,6 +35,8 @@ struct Cli {
 enum Commands {
     Hello(HelloArgs),
     GetAccountInfo(GetAccountInfoArgs),
+    GetLibraryPlaylists(GetLibraryPlaylistsArgs),
+    GetPlaylist(GetPlaylistArgs),
 }
 
 #[derive(Debug, Clone, Args)]
@@ -62,15 +64,7 @@ struct GetAccountInfoArgs {
 }
 
 impl GetAccountInfoArgs {
-    fn run(self) -> Result<()> {
-        let cookie_path = ytmusicapi_paths::config_dir().join("cookie.txt");
-
-        let cookie = fs::read_to_string(&cookie_path)
-            .with_context(|| format!("Failed to read cookie file at {}", cookie_path.display()))?;
-
-        let client = ytmusicapi_py::YTMusic::new(&cookie)
-            .context("Failed to initialize YouTube Music client")?;
-
+    fn run(self, client: ytmusicapi_py::YTMusic) -> Result<()> {
         let info = client
             .get_account_info(self.source)
             .context("Failed to fetch account info")?;
@@ -83,7 +77,70 @@ impl GetAccountInfoArgs {
     }
 }
 
-fn main() {
+#[derive(Debug, Clone, Args)]
+#[command(flatten_help = true)]
+#[command(about = "Get playlists from user's library")]
+struct GetLibraryPlaylistsArgs {
+    #[arg(
+        long,
+        short,
+        help = "Number of playlists to retrieve (default: 25, use 0 for all)"
+    )]
+    limit: Option<u32>,
+}
+
+impl GetLibraryPlaylistsArgs {
+    fn run(self, client: ytmusicapi_py::YTMusic) -> Result<()> {
+        let limit = if self.limit == Some(0) {
+            None
+        } else {
+            self.limit
+        };
+        let playlists = client
+            .get_library_playlists(limit)
+            .context("Failed to fetch library playlists")?;
+        debug!("Found {:?}", playlists);
+
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Args)]
+#[command(flatten_help = true)]
+#[command(about = "Get detailed information about a specific playlist")]
+struct GetPlaylistArgs {
+    #[arg(help = "Playlist ID")]
+    playlist_id: String,
+
+    #[arg(
+        long,
+        short,
+        help = "Maximum number of songs to retrieve (use 0 for all)"
+    )]
+    limit: Option<u32>,
+}
+
+impl GetPlaylistArgs {
+    fn run(self, client: ytmusicapi_py::YTMusic) -> Result<()> {
+        let limit = if self.limit == Some(0) {
+            None
+        } else {
+            self.limit
+        };
+        let playlist = client
+            .get_playlist(&self.playlist_id, limit)
+            .context("Failed to fetch playlist")?;
+
+        let output =
+            serde_json::to_string_pretty(&playlist).context("Failed to serialize output")?;
+
+        println!("{output}");
+
+        Ok(())
+    }
+}
+
+fn main() -> anyhow::Result<()> {
     // Initialize tracing subscriber
     let _guards = ytmusicapi_common_telemetry::logging::init_global_logging(
         "ytmusicapi",
@@ -97,17 +154,22 @@ fn main() {
     );
     info!("Starting ytmusicapi-cmd...");
 
+    let cookie_path = ytmusicapi_paths::config_dir().join("cookie.txt");
+    let cookie = fs::read_to_string(&cookie_path)
+        .with_context(|| format!("Failed to read cookie file at {}", cookie_path.display()))?;
+    let client = ytmusicapi_py::YTMusic::new(&cookie)
+        .context("Failed to initialize YouTube Music client")?;
+
     let cli = Cli::parse();
-    let result = match cli.commands {
+    match cli.commands {
         Commands::Hello(_) => {
             HelloArgs::run();
             Ok(())
         }
-        Commands::GetAccountInfo(args) => args.run(),
-    };
+        Commands::GetAccountInfo(args) => args.run(client),
+        Commands::GetLibraryPlaylists(args) => args.run(client),
+        Commands::GetPlaylist(args) => args.run(client),
+    }?;
 
-    if let Err(err) = result {
-        eprintln!("{err}");
-        std::process::exit(1);
-    }
+    anyhow::Ok(())
 }

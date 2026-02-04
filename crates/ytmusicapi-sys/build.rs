@@ -1,6 +1,18 @@
-use std::env;
-use std::path::PathBuf;
-use std::process::Command;
+// Copyright 2025 Crrow
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+use std::{env, path::PathBuf, process::Command};
 
 fn main() {
     println!("cargo:rerun-if-env-changed=PYO3_PYTHON");
@@ -16,7 +28,8 @@ fn main() {
         panic!("No Python found. Set PYO3_PYTHON or ensure python3 is in PATH.");
     };
 
-    // Record PYTHON_HOME for runtime PYTHONHOME setup (needed for uv-managed Python)
+    // Record PYTHON_HOME for runtime PYTHONHOME setup (needed for uv-managed
+    // Python)
     if let Some(home) = exe.parent().and_then(|bin| bin.parent()) {
         println!("cargo:rustc-env=PYTHON_HOME={}", home.display());
 
@@ -39,7 +52,13 @@ fn main() {
         _ => {
             println!("cargo:warning=Installing ytmusicapi...");
             let install = Command::new(&exe)
-                .args(["-m", "pip", "install", "--break-system-packages", "ytmusicapi"])
+                .args([
+                    "-m",
+                    "pip",
+                    "install",
+                    "--break-system-packages",
+                    "ytmusicapi",
+                ])
                 .output()
                 .expect("failed to run pip");
             if !install.status.success() {

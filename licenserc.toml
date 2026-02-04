@@ -24,6 +24,7 @@ excludes = [
     "tests",
     "tools",
     "benchmark",
+    "python/*",
     # hidden files
     ".cargo",
     ".databend",
