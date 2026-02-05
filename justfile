@@ -204,9 +204,9 @@ docs-open:
 
 [doc("run the ytmusicapi binary")]
 [group("🏃 Running")]
-run cmd *args:
+call cmd *args:
     @echo "🏃 Running ytmusicapi binary..."
-    PYO3_PYTHON={{PYO3_PYTHON}} cargo run --package ytmusicapi-cmd -- {{ cmd }} {{ args }} 
+    PYO3_PYTHON={{PYO3_PYTHON}} cargo run --package ytmusicapi-cmd call -- {{ cmd }} {{ args }} 
     
 # ========================================================================================
 # Development Tools

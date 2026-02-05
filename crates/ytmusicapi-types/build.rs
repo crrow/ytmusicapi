@@ -13,7 +13,7 @@
 // limitations under the License.
 
 use std::{
-    collections::BTreeSet,
+    collections::BTreeMap,
     env,
     fs::{self, File},
     io::Write,
@@ -24,8 +24,62 @@ use std::{
 use proc_macro2::{Ident, Span};
 use quote::quote;
 
+/// Metadata for a single API endpoint, derived from a JSON test data file.
+struct EndpointInfo {
+    /// Module name, e.g., "album", "playlist_audio"
+    module_name: String,
+    /// Python method name, e.g., "get_album", "get_playlist_audio"
+    method_name: String,
+    /// PascalCase type prefix, e.g., "Album", "PlaylistAudio"
+    type_name:   String,
+    /// Path to JSON test data file
+    json_path:   PathBuf,
+}
+
+impl EndpointInfo {
+    /// Parse endpoint metadata from a JSON file path.
+    ///
+    /// Strips date prefix ("2024_03_get_album" -> "get_album"),
+    /// then strips "get_" for the module name ("get_album" -> "album").
+    fn from_json_path(json_path: &Path) -> Option<Self> {
+        let filename = json_path.file_stem()?.to_str()?;
+
+        let method_name = filename
+            .split('_')
+            .skip_while(|part| part.parse::<u32>().is_ok())
+            .collect::<Vec<_>>()
+            .join("_");
+
+        let module_name = method_name
+            .strip_prefix("get_")
+            .unwrap_or(&method_name)
+            .to_string();
+
+        let type_name = to_pascal_case(&module_name);
+
+        Some(Self {
+            module_name,
+            method_name,
+            type_name,
+            json_path: json_path.to_path_buf(),
+        })
+    }
+}
+
+/// Convert snake_case to PascalCase: "account_info" -> "AccountInfo"
+fn to_pascal_case(s: &str) -> String {
+    s.split('_')
+        .map(|word| {
+            let mut chars = word.chars();
+            match chars.next() {
+                None => String::new(),
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+            }
+        })
+        .collect()
+}
+
 fn main() {
-    // Get project root (workspace root)
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let workspace_root = PathBuf::from(&manifest_dir)
         .parent()
@@ -33,14 +87,11 @@ fn main() {
         .parent()
         .unwrap()
         .to_path_buf();
-
-    // Output directory for generated types
     let out_dir = PathBuf::from(&manifest_dir).join("src");
 
     // Collect JSON files from both directories
     let mut json_files = Vec::new();
 
-    // Python test data directory
     let python_test_dir = workspace_root
         .join("python")
         .join("ytmusicapi")
@@ -51,26 +102,30 @@ fn main() {
         collect_json_files(&python_test_dir, &mut json_files);
     }
 
-    // Local test data directory
     let local_test_dir = workspace_root.join("test").join("data");
     if local_test_dir.exists() {
         collect_json_files(&local_test_dir, &mut json_files);
     }
 
-    // Track all generated modules
-    let mut modules = BTreeSet::new();
-
-    // Generate types for each JSON file
+    // Parse and deduplicate endpoints by module name (BTreeMap keeps sorted order)
+    let mut endpoint_map: BTreeMap<String, EndpointInfo> = BTreeMap::new();
     for json_path in &json_files {
-        if let Some(api_name) = process_json_file(json_path, &out_dir) {
-            modules.insert(api_name);
+        if let Some(info) = EndpointInfo::from_json_path(json_path) {
+            endpoint_map.insert(info.module_name.clone(), info);
         }
     }
+    let endpoints: Vec<&EndpointInfo> = endpoint_map.values().collect();
 
-    // Generate lib.rs
-    generate_lib_rs(&out_dir, &modules);
+    // Generate per-endpoint module files
+    for info in &endpoints {
+        generate_endpoint_file(info, &out_dir);
+    }
 
-    // Tell Cargo to rerun if JSON files change
+    // Generate shared files
+    generate_endpoint_rs(&out_dir, &endpoints);
+    generate_lib_rs(&out_dir, &endpoints);
+
+    // Tell Cargo to rerun if inputs change
     for json_path in &json_files {
         println!("cargo:rerun-if-changed={}", json_path.display());
     }
@@ -88,76 +143,52 @@ fn collect_json_files(dir: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 
-fn process_json_file(json_path: &Path, out_dir: &Path) -> Option<String> {
-    let filename = json_path.file_stem()?.to_str()?;
+// ---------------------------------------------------------------------------
+// Per-endpoint file generation
+// ---------------------------------------------------------------------------
 
-    // Extract method name by removing date prefix (e.g., "2024_03_get_album" ->
-    // "get_album")
-    let method_name = filename
-        .split('_')
-        .skip_while(|part| part.parse::<u32>().is_ok())
-        .collect::<Vec<_>>()
-        .join("_");
+fn generate_endpoint_file(info: &EndpointInfo, out_dir: &Path) {
+    let endpoint_file = out_dir.join(format!("{}.rs", info.module_name));
 
-    // Remove "get_" prefix (e.g., "get_album" -> "album")
-    let api_name = method_name.strip_prefix("get_").unwrap_or(&method_name);
-
-    // Convert snake_case to PascalCase for type name
-    let type_name: String = api_name
-        .split('_')
-        .map(|word| {
-            let mut chars = word.chars();
-            match chars.next() {
-                None => String::new(),
-                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
-            }
-        })
-        .collect();
-
-    // Generate single endpoint file
-    generate_endpoint_file(out_dir, api_name, &method_name, &type_name, json_path)?;
-
-    Some(api_name.to_string())
-}
-
-fn generate_endpoint_file(
-    out_dir: &Path,
-    api_name: &str,
-    method_name: &str,
-    type_name: &str,
-    json_path: &Path,
-) -> Option<()> {
-    let endpoint_file = out_dir.join(format!("{}.rs", api_name));
-
-    // Check if file exists and is manually maintained
-    if endpoint_file.exists() {
-        if let Ok(content) = fs::read_to_string(&endpoint_file) {
-            let mut is_auto_generated = false;
-
-            for line in content.lines() {
-                let trimmed = line.trim();
-                if trimmed.is_empty() {
-                    continue;
-                }
-                if trimmed.starts_with("//") {
-                    if trimmed.contains("Auto-generated") {
-                        is_auto_generated = true;
-                        break;
-                    }
-                    continue;
-                }
-                break;
-            }
-
-            if !is_auto_generated {
-                println!("Skipping {} (manually maintained)", api_name);
-                return Some(());
-            }
-        }
+    if is_manually_maintained(&endpoint_file) {
+        println!("Skipping {} (manually maintained)", info.module_name);
+        return;
     }
 
-    // Generate Response to temporary file using quicktype
-    let temp_response_file = out_dir.join(format!("{}_temp_response.rs", api_name));
+    let raw_response = run_quicktype(&info.json_path, &info.type_name, out_dir);
+    let response_code = strip_quicktype_boilerplate(&raw_response);
+    write_endpoint_file(&endpoint_file, info, &response_code);
+    rustfmt(&endpoint_file);
+
+    println!("Generated {}.rs", info.module_name);
+}
+
+/// A file is manually maintained if it exists and does NOT contain the
+/// "Auto-generated" marker in its leading comments.
+fn is_manually_maintained(path: &Path) -> bool {
+    let Ok(content) = fs::read_to_string(path) else {
+        return false;
+    };
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed.starts_with("//") {
+            if trimmed.contains("Auto-generated") {
+                return false;
+            }
+            continue;
+        }
+        break;
+    }
+    true
+}
+
+/// Run quicktype to generate Rust response types from a JSON file.
+fn run_quicktype(json_path: &Path, type_name: &str, out_dir: &Path) -> String {
+    let temp_file = out_dir.join(format!("_quicktype_tmp_{type_name}.rs"));
+
     let output = Command::new("quicktype")
         .args([
             "--lang",
@@ -165,7 +196,7 @@ fn generate_endpoint_file(
             "--src-lang",
             "json",
             "--top-level",
-            &format!("{}Response", type_name),
+            &format!("{type_name}Response"),
             "--density",
             "dense",
             "--visibility",
@@ -175,96 +206,153 @@ fn generate_endpoint_file(
             "--derive-partial-eq",
             "--no-enums",
             "-o",
-            temp_response_file.to_str()?,
-            json_path.to_str()?,
+            temp_file.to_str().expect("invalid temp file path"),
+            json_path.to_str().expect("invalid JSON path"),
         ])
         .env("NODE_NO_WARNINGS", "1")
         .output()
-        .ok()?;
+        .unwrap_or_else(|e| panic!("Failed to execute quicktype: {e}"));
 
-    if !output.status.success() {
-        eprintln!(
-            "Warning: Failed to generate response for {}: {}",
-            api_name,
-            String::from_utf8_lossy(&output.stderr)
-        );
-        return None;
-    }
+    assert!(
+        output.status.success(),
+        "quicktype failed for {}: {}",
+        json_path.display(),
+        String::from_utf8_lossy(&output.stderr)
+    );
 
-    // Read the generated response content
-    let response_content = fs::read_to_string(&temp_response_file).ok()?;
+    let content = fs::read_to_string(&temp_file).unwrap_or_else(|e| {
+        panic!(
+            "Failed to read quicktype output {}: {e}",
+            temp_file.display()
+        )
+    });
+    fs::remove_file(&temp_file).ok();
+    content
+}
 
-    // Remove the temporary file
-    fs::remove_file(&temp_response_file).ok();
+/// Strip quicktype's header comments, example code, and duplicate serde
+/// imports.
+fn strip_quicktype_boilerplate(raw: &str) -> String {
+    raw.lines()
+        .skip_while(|line| line.trim().is_empty() || line.trim().starts_with("//"))
+        .filter(|line| {
+            let trimmed = line.trim();
+            !trimmed.starts_with("use serde::") && !trimmed.is_empty()
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
 
-    // Generate the complete endpoint file
-    let request_type = Ident::new(&format!("{}Request", type_name), Span::call_site());
-    let response_type = Ident::new(&format!("{}Response", type_name), Span::call_site());
+/// Write the assembled endpoint module file.
+fn write_endpoint_file(path: &Path, info: &EndpointInfo, response_code: &str) {
+    let endpoint_ident = Ident::new(&format!("{}Endpoint", info.type_name), Span::call_site());
+    let request_ident = Ident::new(&format!("{}Request", info.type_name), Span::call_site());
+    let response_ident = Ident::new(&format!("{}Response", info.type_name), Span::call_site());
+    let method_name = &info.method_name;
 
-    let mut file = File::create(&endpoint_file).ok()?;
+    let code = quote! {
+        pub struct #endpoint_ident;
 
-    // Write header and imports
-    writeln!(file, "\n").ok()?;
+        impl Endpoint for #endpoint_ident {
+            type Request = #request_ident;
+            type Response = #response_ident;
+            const FUNCTION_NAME: &'static str = #method_name;
+        }
+
+        #[derive(Debug, Clone, Serialize, Deserialize, From, Into, Deref, DerefMut, AsRef, Display)]
+        pub struct #request_ident(String);
+    };
+
+    let mut file =
+        File::create(path).unwrap_or_else(|e| panic!("Failed to create {}: {e}", path.display()));
+
+    writeln!(
+        file,
+        "// Auto-generated by build.rs - do not edit manually\n"
+    )
+    .unwrap();
     writeln!(
         file,
         "use derive_more::{{AsRef, Deref, DerefMut, Display, From, Into}};"
     )
-    .ok()?;
-    writeln!(file, "use serde::{{Deserialize, Serialize}};").ok()?;
-    writeln!(file, "use crate::endpoint::Endpoint;\n").ok()?;
+    .unwrap();
+    writeln!(file, "use serde::{{Deserialize, Serialize}};").unwrap();
+    writeln!(file, "use crate::endpoint::Endpoint;\n").unwrap();
+    writeln!(file, "{code}").unwrap();
+    writeln!(file, "// Response types generated by quicktype").unwrap();
+    writeln!(file, "{response_code}").unwrap();
+}
 
-    // Write Endpoint structure first, then Request type
-    let endpoint_type = Ident::new(&format!("{}Endpoint", type_name), Span::call_site());
+// ---------------------------------------------------------------------------
+// endpoint.rs generation (trait + enum)
+// ---------------------------------------------------------------------------
 
-    let endpoint_code = quote! {
-        /// Endpoint configuration
-        pub struct #endpoint_type;
+fn generate_endpoint_rs(out_dir: &Path, endpoints: &[&EndpointInfo]) {
+    let endpoint_file = out_dir.join("endpoint.rs");
+    let mut file = File::create(&endpoint_file).expect("Failed to create endpoint.rs");
 
-        impl Endpoint for #endpoint_type {
-            type Request = #request_type;
-            type Response = #response_type;
+    writeln!(
+        file,
+        "// Auto-generated by build.rs - do not edit manually\n"
+    )
+    .unwrap();
 
-            const FUNCTION_NAME: &'static str = #method_name;
+    let endpoint_trait = quote! {
+        use serde::{{Serialize, de::DeserializeOwned}};
+        use strum_macros::{{Display, EnumIter, EnumProperty, EnumString}};
+        use strum::EnumProperty;
+
+        /// Trait for defining API endpoints with request/response types
+        pub trait Endpoint {
+            type Request: Serialize + DeserializeOwned;
+            type Response: DeserializeOwned;
+            const FUNCTION_NAME: &'static str;
         }
-
-        /// Request type for this endpoint
-        #[derive(Debug, Clone, Serialize, Deserialize, From, Into, Deref, DerefMut, AsRef, Display)]
-        pub struct #request_type(String);
     };
+    writeln!(file, "{endpoint_trait}\n").unwrap();
 
-    writeln!(file, "{}", endpoint_code).ok()?;
-
-    // Write Response types (from quicktype)
-    // Skip the quicktype header comments, example code, and duplicate imports
-    let response_lines: Vec<&str> = response_content
-        .lines()
-        .skip_while(|line| {
-            line.trim().is_empty()
-                || line.trim().starts_with("//")
-                || line.trim().starts_with("// ")
-        })
-        .filter(|line| {
-            // Skip duplicate serde imports and empty lines at the start
-            let trimmed = line.trim();
-            !trimmed.starts_with("use serde::") && !trimmed.is_empty()
+    let variants: Vec<_> = endpoints
+        .iter()
+        .map(|info| {
+            let variant = Ident::new(&info.type_name, Span::call_site());
+            let fn_name = &info.method_name;
+            quote! {
+                #[strum(props(function_name = #fn_name))]
+                #variant
+            }
         })
         .collect();
 
-    write!(file, "// Response types generated by quicktype from JSON\n").ok()?;
-    for line in response_lines {
-        writeln!(file, "{}", line).ok()?;
-    }
+    let enum_code = quote! {
+        /// All available ytmusicapi endpoints
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumString, Display, EnumIter, EnumProperty)]
+        pub enum EndpointType {
+            #(#variants),*
+        }
 
+        impl EndpointType {
+            #[must_use]
+            pub fn function_name(self) -> &'static str {
+                self.get_str("function_name").unwrap_or("unknown_endpoint")
+            }
+        }
+    };
+
+    writeln!(file, "{enum_code}").unwrap();
     drop(file);
-
-    // Format the generated file
     rustfmt(&endpoint_file);
 
-    println!("Generated {}.rs", api_name);
-    Some(())
+    println!(
+        "Generated endpoint.rs with {} endpoint variants",
+        endpoints.len()
+    );
 }
 
-fn generate_lib_rs(out_dir: &Path, modules: &BTreeSet<String>) {
+// ---------------------------------------------------------------------------
+// lib.rs generation
+// ---------------------------------------------------------------------------
+
+fn generate_lib_rs(out_dir: &Path, endpoints: &[&EndpointInfo]) {
     let lib_file = out_dir.join("lib.rs");
     let mut file = File::create(&lib_file).expect("Failed to create lib.rs");
 
@@ -273,30 +361,26 @@ fn generate_lib_rs(out_dir: &Path, modules: &BTreeSet<String>) {
         "// Auto-generated by build.rs - do not edit manually\n"
     )
     .unwrap();
+    writeln!(file, "pub mod endpoint;\n").unwrap();
 
-    // First, export the endpoint module (manually maintained)
-    writeln!(file, "pub mod endpoint;").unwrap();
-    writeln!(file).unwrap(); // blank line
-
-    // Generate module declarations with proper formatting
-    for module_name in modules {
-        let module_ident = Ident::new(module_name, Span::call_site());
+    for info in endpoints {
+        let module_ident = Ident::new(&info.module_name, Span::call_site());
         let code = quote! { pub mod #module_ident; };
-        writeln!(file, "{}", code).unwrap();
+        writeln!(file, "{code}").unwrap();
     }
 
-    drop(file); // Close file before formatting
-
-    // Format the generated file
+    drop(file);
     rustfmt(&lib_file);
 
-    println!("Generated lib.rs with {} modules", modules.len());
+    println!("Generated lib.rs with {} modules", endpoints.len());
 }
 
-/// Run rustfmt on a file using nightly toolchain with project config
+// ---------------------------------------------------------------------------
+// Formatting
+// ---------------------------------------------------------------------------
+
+/// Run rustfmt on a file using nightly toolchain with project config.
 fn rustfmt(file: &Path) {
-    // Use cargo fmt with nightly toolchain to respect rustfmt.toml config
-    // cargo fmt will automatically find and use the rustfmt.toml in project root
     let output = Command::new("cargo")
         .arg("+nightly")
         .arg("fmt")
@@ -305,9 +389,7 @@ fn rustfmt(file: &Path) {
         .output();
 
     match output {
-        Ok(output) if output.status.success() => {
-            // Successfully formatted
-        }
+        Ok(output) if output.status.success() => {}
         Ok(output) => {
             eprintln!(
                 "Warning: rustfmt failed for {}: {}",
@@ -316,11 +398,7 @@ fn rustfmt(file: &Path) {
             );
         }
         Err(e) => {
-            eprintln!(
-                "Warning: Failed to run rustfmt on {}: {}",
-                file.display(),
-                e
-            );
+            eprintln!("Warning: Failed to run rustfmt on {}: {e}", file.display());
         }
     }
 }

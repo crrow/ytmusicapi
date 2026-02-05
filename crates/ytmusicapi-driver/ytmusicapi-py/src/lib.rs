@@ -20,7 +20,7 @@ mod error;
 pub use error::{Error, Result};
 use tracing::instrument;
 pub use ytmusicapi_types::{
-    account_info::AccountInfoResponse as AccountInfo,
+    account_info::AccountInfoResponse as AccountInfo, endpoint::Endpoint,
     library_playlists::LibraryPlaylistsResponse as LibraryPlaylists,
     playlist::PlaylistResponse as Playlist,
 };
@@ -41,6 +41,44 @@ impl YTMusic {
         let inner = ytmusicapi_sys::YTMusic::new(cookie)
             .map_err(|message| Error::PythonCall { message })?;
         Ok(Self { inner })
+    }
+
+    /// Call any ytmusicapi endpoint with type-safe request/response.
+    ///
+    /// # Type Parameters
+    ///
+    /// * `E` - The endpoint type that defines the request/response types and
+    ///   function name
+    ///
+    /// # Arguments
+    ///
+    /// * `request` - The request parameters for this endpoint
+    ///
+    /// # Example
+    ///
+    /// ```ignore
+    /// use ytmusicapi_types::account_info::AccountInfoEndpoint;
+    ///
+    /// let client = YTMusic::new(cookie)?;
+    /// let account = client.call::<AccountInfoEndpoint>("".into())?;
+    /// ```
+    #[instrument("call_endpoint", skip(self, request), fields(endpoint = E::FUNCTION_NAME))]
+    pub fn call<E>(&self, request: E::Request) -> Result<E::Response>
+    where
+        E: Endpoint,
+    {
+        // 1. Serialize request to JSON
+        let args =
+            serde_json::to_value(&request).map_err(|source| Error::SerializeRequest { source })?;
+
+        // 2. Call Python method
+        let response = self
+            .inner
+            .call_method(E::FUNCTION_NAME, args)
+            .map_err(|message| Error::PythonCall { message })?;
+
+        // 3. Deserialize response
+        serde_json::from_value(response).map_err(|source| Error::ParseResponse { source })
     }
 
     /// Get account information.

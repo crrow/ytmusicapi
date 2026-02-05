@@ -14,11 +14,33 @@
 
 use std::fs;
 
-use anyhow::{Context, Result};
+use anyhow::Context;
 use clap::{Args, Parser, Subcommand};
-use tracing::{debug, info};
+use serde_json::Value;
+use tracing::info;
+use ytmusicapi_types::endpoint::Endpoint;
 
 mod build_info;
+mod commands;
+
+/// Trait for running endpoints through the unified call interface
+trait EndpointRunner {
+    type Endpoint: Endpoint;
+
+    fn build_request(self) -> <Self::Endpoint as Endpoint>::Request;
+
+    fn run(self, client: &ytmusicapi_py::YTMusic) -> anyhow::Result<Value>
+    where
+        Self: Sized,
+        <Self::Endpoint as Endpoint>::Response: serde::Serialize,
+    {
+        let request = self.build_request();
+        let response = client
+            .call::<Self::Endpoint>(request)
+            .context("Failed to call endpoint")?;
+        serde_json::to_value(response).context("Failed to serialize response to JSON")
+    }
+}
 
 #[derive(Debug, Parser)]
 #[clap(
@@ -34,9 +56,70 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Commands {
     Hello(HelloArgs),
-    GetAccountInfo(GetAccountInfoArgs),
-    GetLibraryPlaylists(GetLibraryPlaylistsArgs),
-    GetPlaylist(GetPlaylistArgs),
+    Call(CallCommand),
+}
+
+#[derive(Debug, Clone, Args)]
+#[command(about = "Call ytmusicapi endpoints")]
+struct CallCommand {
+    #[command(subcommand)]
+    endpoint: EndpointCommands,
+}
+
+#[derive(Debug, Clone, Subcommand)]
+enum EndpointCommands {
+    AccountInfo(AccountInfoArgs),
+    LibraryPlaylists(LibraryPlaylistsArgs),
+    Playlist(PlaylistArgs),
+}
+
+// New unified endpoint Args structs
+
+#[derive(Debug, Clone, Args)]
+#[command(about = "Get account info for the authenticated user")]
+struct AccountInfoArgs {
+    // No parameters needed
+}
+
+impl EndpointRunner for AccountInfoArgs {
+    type Endpoint = ytmusicapi_types::account_info::AccountInfoEndpoint;
+
+    fn build_request(self) -> ytmusicapi_types::account_info::AccountInfoRequest {
+        String::new().into()
+    }
+}
+
+#[derive(Debug, Clone, Args)]
+#[command(about = "Get playlists from user's library")]
+struct LibraryPlaylistsArgs {
+    #[arg(long, short, help = "Number of playlists (0 for all)")]
+    limit: Option<u32>,
+}
+
+impl EndpointRunner for LibraryPlaylistsArgs {
+    type Endpoint = ytmusicapi_types::library_playlists::LibraryPlaylistsEndpoint;
+
+    fn build_request(self) -> ytmusicapi_types::library_playlists::LibraryPlaylistsRequest {
+        self.limit.map(|l| l.to_string()).unwrap_or_default().into()
+    }
+}
+
+#[derive(Debug, Clone, Args)]
+#[command(about = "Get detailed playlist information")]
+struct PlaylistArgs {
+    #[arg(help = "Playlist ID")]
+    playlist_id: String,
+
+    #[arg(long, short, help = "Max songs (0 for all)")]
+    limit: Option<u32>,
+}
+
+impl EndpointRunner for PlaylistArgs {
+    type Endpoint = ytmusicapi_types::playlist::PlaylistEndpoint;
+
+    fn build_request(self) -> ytmusicapi_types::playlist::PlaylistRequest {
+        self.playlist_id.into()
+    }
 }
 
 #[derive(Debug, Clone, Args)]
@@ -48,95 +131,6 @@ struct HelloArgs {}
 impl HelloArgs {
     fn run() {
         println!("Hello, world!");
-    }
-}
-
-#[derive(Debug, Clone, Args)]
-#[command(flatten_help = true)]
-#[command(about = "Get account info for the authenticated user")]
-#[command(
-    long_about = "Get account info for the authenticated user.\n\nExamples:\n  ytmusicapi \
-                  get-account-info"
-)]
-struct GetAccountInfoArgs {
-    #[arg(long, short, help = "Print the raw account menu response JSON.")]
-    source: bool,
-}
-
-impl GetAccountInfoArgs {
-    fn run(self, client: ytmusicapi_py::YTMusic) -> Result<()> {
-        let info = client
-            .get_account_info(self.source)
-            .context("Failed to fetch account info")?;
-
-        let output = serde_json::to_string_pretty(&info).context("Failed to serialize output")?;
-
-        println!("get_account_info {output}");
-
-        Ok(())
-    }
-}
-
-#[derive(Debug, Clone, Args)]
-#[command(flatten_help = true)]
-#[command(about = "Get playlists from user's library")]
-struct GetLibraryPlaylistsArgs {
-    #[arg(
-        long,
-        short,
-        help = "Number of playlists to retrieve (default: 25, use 0 for all)"
-    )]
-    limit: Option<u32>,
-}
-
-impl GetLibraryPlaylistsArgs {
-    fn run(self, client: ytmusicapi_py::YTMusic) -> Result<()> {
-        let limit = if self.limit == Some(0) {
-            None
-        } else {
-            self.limit
-        };
-        let playlists = client
-            .get_library_playlists(limit)
-            .context("Failed to fetch library playlists")?;
-        debug!("Found {:?}", playlists);
-
-        Ok(())
-    }
-}
-
-#[derive(Debug, Clone, Args)]
-#[command(flatten_help = true)]
-#[command(about = "Get detailed information about a specific playlist")]
-struct GetPlaylistArgs {
-    #[arg(help = "Playlist ID")]
-    playlist_id: String,
-
-    #[arg(
-        long,
-        short,
-        help = "Maximum number of songs to retrieve (use 0 for all)"
-    )]
-    limit: Option<u32>,
-}
-
-impl GetPlaylistArgs {
-    fn run(self, client: ytmusicapi_py::YTMusic) -> Result<()> {
-        let limit = if self.limit == Some(0) {
-            None
-        } else {
-            self.limit
-        };
-        let playlist = client
-            .get_playlist(&self.playlist_id, limit)
-            .context("Failed to fetch playlist")?;
-
-        let output =
-            serde_json::to_string_pretty(&playlist).context("Failed to serialize output")?;
-
-        println!("{output}");
-
-        Ok(())
     }
 }
 
@@ -154,21 +148,33 @@ fn main() -> anyhow::Result<()> {
     );
     info!("Starting ytmusicapi-cmd...");
 
-    let cookie_path = ytmusicapi_paths::config_dir().join("cookie.txt");
-    let cookie = fs::read_to_string(&cookie_path)
-        .with_context(|| format!("Failed to read cookie file at {}", cookie_path.display()))?;
-    let client = ytmusicapi_py::YTMusic::new(&cookie)
-        .context("Failed to initialize YouTube Music client")?;
-
     let cli = Cli::parse();
     match cli.commands {
         Commands::Hello(_) => {
             HelloArgs::run();
+            anyhow::Ok(())
+        }
+        Commands::Call(call_cmd) => {
+            // Initialize client only when needed
+            let cookie_path = ytmusicapi_paths::config_dir().join("cookie.txt");
+            let cookie = fs::read_to_string(&cookie_path).with_context(|| {
+                format!("Failed to read cookie file at {}", cookie_path.display())
+            })?;
+            let client = ytmusicapi_py::YTMusic::new(&cookie)
+                .context("Failed to initialize YouTube Music client")?;
+
+            let result = match call_cmd.endpoint {
+                EndpointCommands::AccountInfo(args) => args.run(&client),
+                EndpointCommands::LibraryPlaylists(args) => args.run(&client),
+                EndpointCommands::Playlist(args) => args.run(&client),
+            }?;
+
+            let output =
+                serde_json::to_string_pretty(&result).context("Failed to format output")?;
+            println!("{}", output);
+
             Ok(())
         }
-        Commands::GetAccountInfo(args) => args.run(client),
-        Commands::GetLibraryPlaylists(args) => args.run(client),
-        Commands::GetPlaylist(args) => args.run(client),
     }?;
 
     anyhow::Ok(())
