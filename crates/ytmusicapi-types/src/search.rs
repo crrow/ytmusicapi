@@ -18,15 +18,6 @@ use validator::{Validate, ValidationError};
 
 use crate::endpoint::Endpoint;
 
-pub fn deserialize_null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
-where
-    D: serde::Deserializer<'de>,
-    T: Deserialize<'de> + Default,
-{
-    let value = Option::<T>::deserialize(deserializer)?;
-    Ok(value.unwrap_or_default())
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct SearchEndpoint;
 
@@ -110,73 +101,61 @@ pub enum SearchScope {
     Uploads,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchArtist {
-    pub name: String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub id:   String,
+    pub name: Option<String>,
+    pub id:   Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchAlbumRef {
-    pub name: String,
-    pub id:   String,
+    pub name: Option<String>,
+    pub id:   Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchFeedbackTokens {
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub add:    String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub remove: String,
+    pub add:    Option<String>,
+    pub remove: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchListenAgainFeedbackTokens {
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub pin:   String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub unpin: String,
+    pub pin:   Option<String>,
+    pub unpin: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchThumbnail {
-    pub height: i64,
-    pub url:    String,
-    pub width:  i64,
+    pub height: Option<i64>,
+    pub url:    Option<String>,
+    pub width:  Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchMediaBase {
-    pub title:            String,
-    pub artists:          Vec<SearchArtist>,
-    pub album:            SearchAlbumRef,
-    pub duration:         String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub duration_seconds: i64,
-    pub views:            String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub year:             String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub is_explicit:      bool,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub in_library:       bool,
+    pub title:            Option<String>,
+    pub artists:          Option<Vec<SearchArtist>>,
+    pub album:            Option<SearchAlbumRef>,
+    pub duration:         Option<String>,
+    pub duration_seconds: Option<i64>,
+    pub views:            Option<String>,
+    pub year:             Option<String>,
+    pub is_explicit:      Option<bool>,
+    pub in_library:       Option<bool>,
 
-    pub video_id:   String,
-    pub video_type: String,
+    pub video_id:   Option<String>,
+    pub video_type: Option<String>,
 
     #[serde(rename = "feedbackTokens")]
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub feedback_tokens:              SearchFeedbackTokens,
+    pub feedback_tokens:              Option<SearchFeedbackTokens>,
     #[serde(rename = "pinnedToListenAgain")]
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub pinned_to_listen_again:       bool,
+    pub pinned_to_listen_again:       Option<bool>,
     #[serde(rename = "listenAgainFeedbackTokens")]
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub listen_again_feedback_tokens: SearchListenAgainFeedbackTokens,
+    pub listen_again_feedback_tokens: Option<SearchListenAgainFeedbackTokens>,
 
-    pub thumbnails: Vec<SearchThumbnail>,
+    pub thumbnails: Option<Vec<SearchThumbnail>>,
 }
 
 pub type SearchResponse = Vec<SearchResult>;
@@ -184,44 +163,41 @@ pub type SearchResponse = Vec<SearchResult>;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchResult {
-    pub category:    String,
-    pub result_type: String,
+    pub category:    Option<String>,
+    pub result_type: Option<String>,
 
     #[serde(flatten)]
     pub media: SearchMediaBase,
 
-    pub artist: String,
+    pub artist: Option<String>,
 
-    pub browse_id:          String,
-    pub playlist_id:        String,
+    pub browse_id:          Option<String>,
+    pub playlist_id:        Option<String>,
     #[serde(rename = "type")]
-    pub search_result_type: String,
+    pub search_result_type: Option<String>,
 
-    pub author:      SearchAuthor,
-    pub item_count:  SearchItemCount,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub subscribers: String,
+    pub author:      Option<SearchAuthor>,
+    pub item_count:  Option<SearchItemCount>,
+    pub subscribers: Option<String>,
 
-    pub shuffle_id: String,
-    pub radio_id:   String,
+    pub shuffle_id: Option<String>,
+    pub radio_id:   Option<String>,
 
-    pub name:         String,
-    pub date:         String,
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub live:         bool,
-    pub podcast:      SearchPodcastRef,
+    pub name:         Option<String>,
+    pub date:         Option<String>,
+    pub live:         Option<bool>,
+    pub podcast:      Option<SearchPodcastRef>,
     #[serde(rename = "releaseDate")]
-    pub release_date: String,
+    pub release_date: Option<String>,
 
     #[serde(rename = "feedbackToken")]
-    #[serde(default, deserialize_with = "deserialize_null_default")]
-    pub feedback_token: String,
+    pub feedback_token: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchPodcastRef {
-    pub name: String,
-    pub id:   String,
+    pub name: Option<String>,
+    pub id:   Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -231,19 +207,11 @@ pub enum SearchAuthor {
     Artists(Vec<SearchArtist>),
 }
 
-impl Default for SearchAuthor {
-    fn default() -> Self { Self::Name(String::new()) }
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum SearchItemCount {
     Integer(i64),
     String(String),
-}
-
-impl Default for SearchItemCount {
-    fn default() -> Self { Self::Integer(0) }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -312,9 +280,9 @@ pub type SearchSongsResponse = Vec<SearchSongsResult>;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchSongsResult {
-    pub category:    String,
+    pub category:    Option<String>,
     #[serde(rename = "resultType")]
-    pub result_type: String,
+    pub result_type: Option<String>,
     #[serde(flatten)]
     pub media:       SearchMediaBase,
 }
