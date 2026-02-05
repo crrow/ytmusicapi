@@ -81,6 +81,17 @@ impl YTMusic {
         serde_json::from_value(response).map_err(|source| Error::ParseResponse { source })
     }
 
+    /// Call any ytmusicapi method by name with raw JSON arguments.
+    ///
+    /// Unlike [`call`], this does not require a compile-time endpoint type.
+    /// Arguments are passed directly to the Python method.
+    #[instrument("call_raw", skip(self, args), fields(method = %method))]
+    pub fn call_raw(&self, method: &str, args: Value) -> Result<Value> {
+        self.inner
+            .call_method(method, args)
+            .map_err(|message| Error::PythonCall { message })
+    }
+
     /// Get account information.
     ///
     /// # Arguments

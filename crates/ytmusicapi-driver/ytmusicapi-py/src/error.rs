@@ -18,10 +18,42 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, Snafu)]
 pub enum Error {
-    #[snafu(display("Python call failed: {message}"))]
+    #[snafu(display("{}", truncate_python_error(message)))]
     PythonCall { message: String },
     #[snafu(display("Failed to serialize request: {source}"))]
     SerializeRequest { source: serde_json::Error },
     #[snafu(display("Failed to parse response: {source}"))]
     ParseResponse { source: serde_json::Error },
+}
+
+/// Truncate verbose Python errors to something readable.
+///
+/// Python KeyError messages often embed the entire response JSON, e.g.:
+///   `KeyError: "Unable to find 'header' using path [...] on {huge json}, exception: 'header'"`
+/// We strip the `on {json}` portion and keep just the meaningful part.
+fn truncate_python_error(message: &str) -> String {
+    // Strip "on {huge json blob}" from KeyError messages
+    if let Some(idx) = message.find(" on {") {
+        let prefix = &message[..idx];
+        // Try to find the exception suffix after the JSON blob
+        if let Some(exc_idx) = message.rfind(", exception:") {
+            let suffix = &message[exc_idx..];
+            return format!("{prefix}{suffix}");
+        }
+        return prefix.to_string();
+    }
+
+    // General truncation for any overly long error
+    const MAX_LEN: usize = 500;
+    if message.len() > MAX_LEN {
+        // Find a safe char boundary
+        let end = message
+            .char_indices()
+            .take_while(|(i, _)| *i < MAX_LEN)
+            .last()
+            .map_or(0, |(i, c)| i + c.len_utf8());
+        format!("{}...", &message[..end])
+    } else {
+        message.to_string()
+    }
 }
