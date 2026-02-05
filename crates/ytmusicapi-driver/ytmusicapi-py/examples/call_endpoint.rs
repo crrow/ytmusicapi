@@ -29,21 +29,13 @@ fn main() -> Result<()> {
     // Create client
     let client = YTMusic::new(&cookie)?;
 
-    // Test 1: Using the new generic call() method
+    // Test: Using the new generic call() method
     println!("Testing generic call() method...");
-    let request = AccountInfoRequest::from(String::new());
+    let request = AccountInfoRequest;
     let account_info = client.call::<AccountInfoEndpoint>(request)?;
-    println!("Account Info (via call): {:#?}", account_info);
+    println!("Account Info: {:#?}", account_info);
 
-    // Test 2: Compare with old method
-    println!("\nTesting old get_account_info() method...");
-    let account_info_old = client.get_account_info(false)?;
-    println!(
-        "Account Info (via get_account_info): {:#?}",
-        account_info_old
-    );
-
-    println!("\n✅ Both methods work!");
+    println!("\n✅ Works!");
 
     Ok(())
 }

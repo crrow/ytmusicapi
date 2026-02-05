@@ -169,69 +169,6 @@ impl YTMusic {
             .map(|_| ())
     }
 
-    /// Get account information.
-    ///
-    /// # Arguments
-    ///
-    /// * `source` - If true, returns raw API response via direct HTTP request.
-    ///   If false, calls Python ytmusicapi's get_account_info() for parsed
-    ///   result.
-    pub fn get_account_info(&self, source: bool) -> Result<Value, String> {
-        if source {
-            // Direct HTTP request to get raw response
-            self.send_request(
-                "account/account_menu",
-                Value::Object(serde_json::Map::new()),
-            )
-        } else {
-            // Call Python's get_account_info() method for parsed result
-            self.call_method("get_account_info", Value::Array(Vec::new()))
-        }
-    }
-
-    /// Get the user's library playlists.
-    ///
-    /// # Arguments
-    ///
-    /// * `limit` - Number of playlists to retrieve. None retrieves all
-    ///   playlists.
-    ///
-    /// # Known Issues
-    ///
-    /// **Upstream Bug**: The Python ytmusicapi library has a bug where the
-    /// `limit` parameter is not respected. As of ytmusicapi 1.9.1:
-    /// - `get_library_playlists(limit=1)` returns 25 playlists instead of 1
-    /// - This is a bug in the Python library itself, not in our Rust wrapper
-    /// - Our Rust code correctly passes the limit parameter to Python
-    /// - Workaround: Filter/slice the results in Rust code if you need exact
-    ///   limits
-    ///
-    /// Reference: Tested on 2026-02-04 with ytmusicapi 1.9.1
-    pub fn get_library_playlists(&self, limit: Option<u32>) -> Result<Value, String> {
-        let args = if let Some(limit_val) = limit {
-            serde_json::json!({"limit": limit_val})
-        } else {
-            serde_json::json!({"limit": serde_json::Value::Null})
-        };
-        self.call_method("get_library_playlists", args)
-    }
-
-    /// Get detailed information about a specific playlist.
-    ///
-    /// # Arguments
-    ///
-    /// * `playlist_id` - The playlist ID (e.g., "PLQwVIlKxHM6...")
-    /// * `limit` - Maximum number of songs to retrieve. None retrieves all
-    ///   songs.
-    pub fn get_playlist(&self, playlist_id: &str, limit: Option<u32>) -> Result<Value, String> {
-        let args = if let Some(limit_val) = limit {
-            serde_json::json!({"playlistId": playlist_id, "limit": limit_val})
-        } else {
-            serde_json::json!({"playlistId": playlist_id})
-        };
-        self.call_method("get_playlist", args)
-    }
-
     /// Send a POST request using the underlying Python client.
     ///
     /// This calls the internal `_send_request` and returns the JSON-decoded
@@ -491,10 +428,13 @@ mod tests {
     fn test_get_account_info_raw() {
         let yt = get_ytmusic_client();
 
-        // Test raw response (source = true)
+        // Test raw response via direct HTTP request
         let raw = yt
-            .get_account_info(true)
-            .expect("get_account_info(true) failed");
+            .send_request(
+                "account/account_menu",
+                Value::Object(serde_json::Map::new()),
+            )
+            .expect("send_request failed");
 
         println!("Raw account info response:");
         println!("{}", serde_json::to_string_pretty(&raw).unwrap());
@@ -509,10 +449,10 @@ mod tests {
     fn test_get_account_info_parsed() {
         let yt = get_ytmusic_client();
 
-        // Test parsed response (source = false)
+        // Test parsed response via Python method
         let parsed = yt
-            .get_account_info(false)
-            .expect("get_account_info(false) failed");
+            .call_method("get_account_info", Value::Array(Vec::new()))
+            .expect("call_method failed");
 
         println!("Parsed account info:");
         println!("{}", serde_json::to_string_pretty(&parsed).unwrap());

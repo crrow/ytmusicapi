@@ -12,25 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use serde::Serialize;
 use serde_json::Value;
 
 mod error;
 
 pub use error::{Error, Result};
 use tracing::instrument;
-pub use ytmusicapi_types::{
-    account_info::AccountInfoResponse as AccountInfo, endpoint::Endpoint,
-    library_playlists::LibraryPlaylistsResponse as LibraryPlaylists,
-    playlist::PlaylistResponse as Playlist,
-};
-
-#[derive(Clone, Debug, Serialize, PartialEq)]
-#[serde(untagged)]
-pub enum AccountInfoResponse {
-    Parsed(AccountInfo),
-    Source(Value),
-}
+pub use ytmusicapi_types::endpoint::{CallStub, Endpoint};
 
 pub struct YTMusic {
     inner: ytmusicapi_sys::YTMusic,
@@ -68,8 +56,14 @@ impl YTMusic {
         E: Endpoint,
     {
         // 1. Serialize request to JSON
-        let args =
+        let mut args =
             serde_json::to_value(&request).map_err(|source| Error::SerializeRequest { source })?;
+
+        // Handle unit struct serialization (null -> empty array)
+        // Unit structs serialize to null, but Python expects an array or object
+        if args.is_null() {
+            args = serde_json::json!([]);
+        }
 
         // 2. Call Python method
         let response = self
@@ -91,49 +85,21 @@ impl YTMusic {
             .call_method(method, args)
             .map_err(|message| Error::PythonCall { message })
     }
+}
 
-    /// Get account information.
-    ///
-    /// # Arguments
-    ///
-    /// * `source` - If true, returns raw API response. If false, returns
-    ///   Python-parsed result.
-    #[instrument("get_account_info", skip(self))]
-    pub fn get_account_info(&self, source: bool) -> Result<AccountInfoResponse> {
-        let response = self
-            .inner
-            .get_account_info(source)
-            .map_err(|message| Error::PythonCall { message })?;
+impl CallStub for YTMusic {
+    type Error = Error;
 
-        if source {
-            Ok(AccountInfoResponse::Source(response))
-        } else {
-            // Python has already parsed it, just deserialize into AccountInfo
-            let parsed = serde_json::from_value(response)
-                .map_err(|source| Error::ParseResponse { source })?;
-            Ok(AccountInfoResponse::Parsed(parsed))
-        }
+    fn call_typed<E>(&self, request: E::Request) -> Result<E::Response>
+    where
+        E: Endpoint,
+    {
+        self.call::<E>(request)
     }
 
-    /// Get the user's library playlists.
-    #[instrument("get_library_playlists", skip(self))]
-    pub fn get_library_playlists(&self, limit: Option<u32>) -> Result<LibraryPlaylists> {
-        let response = self
-            .inner
-            .get_library_playlists(limit)
-            .map_err(|message| Error::PythonCall { message })?;
-
-        serde_json::from_value(response).map_err(|source| Error::ParseResponse { source })
+    fn serialize_error(&self, source: serde_json::Error) -> Error {
+        Error::SerializeRequest { source }
     }
 
-    /// Get detailed information about a specific playlist.
-    #[instrument("get_playlist", skip(self), fields(playlist_id = %playlist_id))]
-    pub fn get_playlist(&self, playlist_id: &str, limit: Option<u32>) -> Result<Playlist> {
-        let response = self
-            .inner
-            .get_playlist(playlist_id, limit)
-            .map_err(|message| Error::PythonCall { message })?;
-
-        serde_json::from_value(response).map_err(|source| Error::ParseResponse { source })
-    }
+    // All endpoint methods automatically available via default implementations
 }

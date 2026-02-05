@@ -12,29 +12,77 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use anyhow::Context;
+use anyhow::{Context, bail};
 use clap::Args;
 use serde_json::Value;
+use strum::IntoEnumIterator;
+use ytmusicapi_types::endpoint::{CallStub, EndpointType};
 
 #[derive(Debug, Clone, Args)]
 #[command(about = "Call ytmusicapi endpoints")]
 pub struct CallCommand {
-    /// Python method name (e.g., get_playlist, get_account_info)
+    /// Endpoint name (e.g., AccountInfo, get_account_info)
     pub function_name: String,
+    /// Return raw API response if true
+    #[arg(long, default_value_t = false)]
+    pub source:        bool,
     /// Positional arguments passed to the method
     pub function_args: Vec<String>,
 }
 
 impl CallCommand {
     pub fn run(self, client: &ytmusicapi_py::YTMusic) -> anyhow::Result<Value> {
+        let endpoint = resolve_endpoint(&self.function_name)?;
+        let fn_name = endpoint.function_name();
+
         let args: Vec<Value> = self
             .function_args
             .iter()
             .map(|arg| serde_json::from_str(arg).unwrap_or_else(|_| Value::String(arg.clone())))
             .collect();
 
-        client
-            .call_raw(&self.function_name, Value::Array(args))
-            .with_context(|| format!("Failed to call '{}'", self.function_name))
+        if self.source {
+            // Use call_raw for raw API response
+            client
+                .call_raw(fn_name, Value::Array(args))
+                .with_context(|| format!("Failed to call '{fn_name}'"))
+        } else {
+            // Use dynamic dispatch with type-safe call
+            let request_opt = args.first().and_then(|v| v.as_str()).map(String::from);
+
+            client
+                .call_endpoint(&endpoint, request_opt)
+                .with_context(|| format!("Failed to call '{fn_name}'"))
+        }
     }
+}
+
+/// Resolve user input to an `EndpointType`.
+///
+/// Accepts either:
+/// - Variant name: "AccountInfo", "Playlist"
+/// - Python function name: "get_account_info", "get_playlist"
+fn resolve_endpoint(input: &str) -> anyhow::Result<EndpointType> {
+    // Try parsing as variant name (EnumString)
+    if let Ok(ep) = input.parse::<EndpointType>() {
+        return Ok(ep);
+    }
+
+    // Try matching by function_name property
+    for ep in EndpointType::iter() {
+        if ep.function_name() == input {
+            return Ok(ep);
+        }
+    }
+
+    // Build helpful error message
+    let available: Vec<String> = EndpointType::iter()
+        .map(|ep| format!("  {} ({})", ep, ep.function_name()))
+        .collect();
+
+    bail!(
+        "Unknown endpoint '{}'\n\nAvailable endpoints:\n{}",
+        input,
+        available.join("\n")
+    );
 }

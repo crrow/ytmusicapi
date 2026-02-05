@@ -29,8 +29,9 @@ pub enum Error {
 /// Truncate verbose Python errors to something readable.
 ///
 /// Python KeyError messages often embed the entire response JSON, e.g.:
-///   `KeyError: "Unable to find 'header' using path [...] on {huge json}, exception: 'header'"`
-/// We strip the `on {json}` portion and keep just the meaningful part.
+///   `KeyError: "Unable to find 'header' using path [...] on {huge json},
+/// exception: 'header'"` We strip the `on {json}` portion and keep just the
+/// meaningful part.
 fn truncate_python_error(message: &str) -> String {
     // Strip "on {huge json blob}" from KeyError messages
     if let Some(idx) = message.find(" on {") {

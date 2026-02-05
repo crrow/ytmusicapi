@@ -33,6 +33,7 @@ human-panic = "2.0.0"
 serde.workspace = true
 serde_json.workspace = true
 shadow-rs = "1.2.1"
+strum.workspace = true
 tracing.workspace = true
 ytmusicapi-common-telemetry.workspace = true
 ytmusicapi-paths.workspace = true

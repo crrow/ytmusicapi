@@ -24,7 +24,7 @@ pub trait Endpoint {
     const FUNCTION_NAME: &'static str;
 }
 
-/// All available ytmusicapi endpoints
+/// Endpoint type for string parsing (strum-compatible)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, EnumString, Display, EnumIter, EnumProperty)]
 pub enum EndpointType {
     #[strum(props(function_name = "get_account_info"))]
@@ -46,5 +46,115 @@ impl EndpointType {
     #[must_use]
     pub fn function_name(self) -> &'static str {
         self.get_str("function_name").unwrap_or("unknown_endpoint")
+    }
+}
+
+/// Trait providing type-safe endpoint call stubs with dynamic dispatch
+pub trait CallStub {
+    /// Associated error type for call operations
+    type Error;
+    /// Core typed call method - must be implemented by driver
+    fn call_typed<E>(&self, request: E::Request) -> std::result::Result<E::Response, Self::Error>
+    where
+        E: Endpoint;
+    /// Serialize error conversion - must be implemented by driver
+    fn serialize_error(&self, source: serde_json::Error) -> Self::Error;
+    fn call_account_info(
+        &self,
+        request: crate::account_info::AccountInfoRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response = self.call_typed::<crate::account_info::AccountInfoEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    fn call_explore(
+        &self,
+        request: crate::explore::ExploreRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response = self.call_typed::<crate::explore::ExploreEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    fn call_library_playlists(
+        &self,
+        request: crate::library_playlists::LibraryPlaylistsRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response =
+            self.call_typed::<crate::library_playlists::LibraryPlaylistsEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    fn call_playlist(
+        &self,
+        request: crate::playlist::PlaylistRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response = self.call_typed::<crate::playlist::PlaylistEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    fn call_playlist_audio(
+        &self,
+        request: crate::playlist_audio::PlaylistAudioRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response = self.call_typed::<crate::playlist_audio::PlaylistAudioEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    fn call_playlist_collaborative(
+        &self,
+        request: crate::playlist_collaborative::PlaylistCollaborativeRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response = self
+            .call_typed::<crate::playlist_collaborative::PlaylistCollaborativeEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    fn call_playlist_public(
+        &self,
+        request: crate::playlist_public::PlaylistPublicRequest,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        let response =
+            self.call_typed::<crate::playlist_public::PlaylistPublicEndpoint>(request)?;
+        ::serde_json::to_value(response).map_err(|e| self.serialize_error(e))
+    }
+    /// Dynamic dispatch helper method
+    ///
+    /// For parameterless endpoints (AccountInfo, Explore, LibraryPlaylists),
+    /// pass None.
+    /// For endpoints requiring parameters, pass Some(request_string).
+    fn call_endpoint(
+        &self,
+        endpoint: &EndpointType,
+        request: Option<String>,
+    ) -> std::result::Result<serde_json::Value, Self::Error> {
+        match endpoint {
+            EndpointType::AccountInfo => {
+                let req = crate::account_info::AccountInfoRequest;
+                self.call_account_info(req)
+            }
+            EndpointType::Explore => {
+                let req = crate::explore::ExploreRequest;
+                self.call_explore(req)
+            }
+            EndpointType::LibraryPlaylists => {
+                let req = crate::library_playlists::LibraryPlaylistsRequest;
+                self.call_library_playlists(req)
+            }
+            EndpointType::Playlist => {
+                let req = crate::playlist::PlaylistRequest::from(request.unwrap_or_default());
+                self.call_playlist(req)
+            }
+            EndpointType::PlaylistAudio => {
+                let req =
+                    crate::playlist_audio::PlaylistAudioRequest::from(request.unwrap_or_default());
+                self.call_playlist_audio(req)
+            }
+            EndpointType::PlaylistCollaborative => {
+                let req = crate::playlist_collaborative::PlaylistCollaborativeRequest::from(
+                    request.unwrap_or_default(),
+                );
+                self.call_playlist_collaborative(req)
+            }
+            EndpointType::PlaylistPublic => {
+                let req = crate::playlist_public::PlaylistPublicRequest::from(
+                    request.unwrap_or_default(),
+                );
+                self.call_playlist_public(req)
+            }
+        }
     }
 }
