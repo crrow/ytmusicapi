@@ -19,21 +19,26 @@ use strum::IntoEnumIterator;
 use ytmusicapi_types::endpoint::{CallStub, EndpointType};
 
 #[derive(Debug, Clone, Args)]
-#[command(about = "Call ytmusicapi endpoints")]
+#[command(about = "Call ytmusicapi endpoints", long_about = None)]
 pub struct CallCommand {
     /// Endpoint name (e.g., AccountInfo, get_account_info)
-    pub function_name: String,
-    /// Return raw API response if true
+    ///
+    /// Run without arguments to see available endpoints
+    pub function_name: Option<String>,
+    /// Return raw API response (bypasses type-safe parsing)
     #[arg(long, default_value_t = false)]
-    pub source:        bool,
-    /// Positional arguments passed to the method
+    pub raw:           bool,
+    /// Positional arguments passed to the method (JSON or strings)
     pub function_args: Vec<String>,
 }
 
 impl CallCommand {
     pub fn run(self, client: &ytmusicapi_py::YTMusic) -> anyhow::Result<Value> {
-        let endpoint = resolve_endpoint(&self.function_name)?;
-        let fn_name = endpoint.function_name();
+        // If no endpoint provided, show available endpoints
+        let Some(fn_name) = self.function_name else {
+            print_available_endpoints();
+            return Ok(Value::Null);
+        };
 
         let args: Vec<Value> = self
             .function_args
@@ -41,12 +46,15 @@ impl CallCommand {
             .map(|arg| serde_json::from_str(arg).unwrap_or_else(|_| Value::String(arg.clone())))
             .collect();
 
-        if self.source {
+        if self.raw {
             // Use call_raw for raw API response
             client
-                .call_raw(fn_name, Value::Array(args))
+                .call_raw(&fn_name, Value::Array(args))
                 .with_context(|| format!("Failed to call '{fn_name}'"))
         } else {
+            let endpoint = resolve_endpoint(&fn_name)?;
+            let fn_name = endpoint.function_name();
+
             // Use dynamic dispatch with type-safe call
             let request_opt = args.first().and_then(|v| v.as_str()).map(String::from);
 
@@ -55,6 +63,24 @@ impl CallCommand {
                 .with_context(|| format!("Failed to call '{fn_name}'"))
         }
     }
+}
+
+/// Print available endpoints to stdout
+fn print_available_endpoints() {
+    println!("Available endpoints:\n");
+
+    for ep in EndpointType::iter() {
+        println!("  {} ({})", ep, ep.function_name());
+    }
+
+    println!("\nUsage:");
+    println!("  ytmusicapi call <ENDPOINT> [ARGS]...");
+    println!("  ytmusicapi call <ENDPOINT> --raw [ARGS]...");
+    println!("\nExamples:");
+    println!("  ytmusicapi call AccountInfo");
+    println!(
+        "  ytmusicapi call Playlist '{{\"playlistId\":\"PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf\"}}'"
+    );
 }
 
 /// Resolve user input to an `EndpointType`.

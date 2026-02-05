@@ -16,6 +16,7 @@ use serde_json::Value;
 
 mod error;
 
+use error::truncate_json_string;
 pub use error::{Error, Result};
 use tracing::instrument;
 pub use ytmusicapi_types::endpoint::{CallStub, Endpoint};
@@ -71,8 +72,28 @@ impl YTMusic {
             .call_method(E::FUNCTION_NAME, args)
             .map_err(|message| Error::PythonCall { message })?;
 
-        // 3. Deserialize response
-        serde_json::from_value(response).map_err(|source| Error::ParseResponse { source })
+        // 3. Deserialize response with path tracking
+        let snippet = serde_json::to_string(&response)
+            .ok()
+            .map(|value| truncate_json_string(&value));
+        let response_json = serde_json::to_string(&response)
+            .map_err(|source| Error::SerializeRequest { source })?;
+        let mut de = serde_json::Deserializer::from_str(&response_json);
+        match serde_path_to_error::deserialize(&mut de) {
+            Ok(value) => Ok(value),
+            Err(err) => {
+                let path = err.path().to_string();
+                let source = err.into_inner();
+                let path_snippet = extract_path_snippet(&response, &path);
+                Err(Error::ParseResponse {
+                    source,
+                    endpoint: E::FUNCTION_NAME,
+                    path: if path.is_empty() { None } else { Some(path) },
+                    snippet,
+                    path_snippet,
+                })
+            }
+        }
     }
 
     /// Call any ytmusicapi method by name with raw JSON arguments.
@@ -102,4 +123,59 @@ impl CallStub for YTMusic {
     }
 
     // All endpoint methods automatically available via default implementations
+}
+
+fn extract_path_snippet(response: &serde_json::Value, path: &str) -> Option<String> {
+    if path.is_empty() {
+        return None;
+    }
+
+    let mut current = response;
+    let mut chars = path.chars().peekable();
+    while let Some(ch) = chars.peek().copied() {
+        match ch {
+            '.' => {
+                chars.next();
+            }
+            '[' => {
+                chars.next();
+                let mut num = String::new();
+                while let Some(c) = chars.peek().copied() {
+                    if c == ']' {
+                        break;
+                    }
+                    num.push(c);
+                    chars.next();
+                }
+                if chars.peek().copied() == Some(']') {
+                    chars.next();
+                }
+                let Ok(index) = num.parse::<usize>() else {
+                    return None;
+                };
+                let serde_json::Value::Array(arr) = current else {
+                    return None;
+                };
+                current = arr.get(index)?;
+            }
+            _ => {
+                let mut key = String::new();
+                while let Some(c) = chars.peek().copied() {
+                    if c == '.' || c == '[' {
+                        break;
+                    }
+                    key.push(c);
+                    chars.next();
+                }
+                let serde_json::Value::Object(map) = current else {
+                    return None;
+                };
+                current = map.get(&key)?;
+            }
+        }
+    }
+
+    serde_json::to_string(current)
+        .ok()
+        .map(|value| truncate_json_string(&value))
 }

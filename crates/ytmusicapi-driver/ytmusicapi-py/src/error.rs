@@ -13,7 +13,7 @@
 // limitations under the License.
 
 use snafu::Snafu;
-
+                                                                                                                                                                                                                                                  
 pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, Snafu)]
@@ -22,8 +22,17 @@ pub enum Error {
     PythonCall { message: String },
     #[snafu(display("Failed to serialize request: {source}"))]
     SerializeRequest { source: serde_json::Error },
-    #[snafu(display("Failed to parse response: {source}"))]
-    ParseResponse { source: serde_json::Error },
+    #[snafu(display(
+        "Failed to parse response for endpoint '{endpoint}': {source}{}",
+        format_parse_context(path, snippet, path_snippet)
+    ))]
+    ParseResponse {
+        source:       serde_json::Error,
+        endpoint:     &'static str,
+        path:         Option<String>,
+        snippet:      Option<String>,
+        path_snippet: Option<String>,
+    },
 }
 
 /// Truncate verbose Python errors to something readable.
@@ -57,4 +66,38 @@ fn truncate_python_error(message: &str) -> String {
     } else {
         message.to_string()
     }
+}
+
+fn format_parse_context(
+    path: &Option<String>,
+    snippet: &Option<String>,
+    path_snippet: &Option<String>,
+) -> String {
+    let mut out = String::new();
+    if let Some(value) = path {
+        if !value.is_empty() {
+            out.push_str(&format!("\nPath: {value}"));
+        }
+    }
+    if let Some(value) = path_snippet {
+        out.push_str(&format!("\nPath value: {value}"));
+    }
+    if let Some(value) = snippet {
+        out.push_str(&format!("\nResponse snippet: {value}"));
+    }
+    out
+}
+
+pub fn truncate_json_string(value: &str) -> String {
+    const MAX_LEN: usize = 800;
+    if value.len() <= MAX_LEN {
+        return value.to_string();
+    }
+
+    let end = value
+        .char_indices()
+        .take_while(|(i, _)| *i < MAX_LEN)
+        .last()
+        .map_or(0, |(i, c)| i + c.len_utf8());
+    format!("{}...", &value[..end])
 }

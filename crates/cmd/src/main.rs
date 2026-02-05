@@ -36,6 +36,7 @@ struct Cli {
 #[derive(Debug, Subcommand)]
 enum Commands {
     Call(commands::call::CallCommand),
+    Search(commands::search::SearchCommand),
 }
 
 fn main() -> anyhow::Result<()> {
@@ -62,6 +63,21 @@ fn main() -> anyhow::Result<()> {
                 .context("Failed to initialize YouTube Music client")?;
 
             let result = call_cmd.run(&client)?;
+            let output =
+                serde_json::to_string_pretty(&result).context("Failed to format output")?;
+            println!("{output}");
+
+            Ok(())
+        }
+        Commands::Search(search_cmd) => {
+            let cookie_path = ytmusicapi_paths::config_dir().join("cookie.txt");
+            let cookie = fs::read_to_string(&cookie_path).with_context(|| {
+                format!("Failed to read cookie file at {}", cookie_path.display())
+            })?;
+            let client = ytmusicapi_py::YTMusic::new(&cookie)
+                .context("Failed to initialize YouTube Music client")?;
+
+            let result = search_cmd.run(&client)?;
             let output =
                 serde_json::to_string_pretty(&result).context("Failed to format output")?;
             println!("{output}");

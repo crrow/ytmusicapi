@@ -26,21 +26,43 @@ use quote::quote;
 
 /// Endpoints that don't require request parameters
 /// Their Request type will be a unit struct instead of wrapping a String
-const ENDPOINTS_WITHOUT_PARAMS: &[&str] = &["account_info", "explore", "library_playlists"];
+const ENDPOINTS_WITHOUT_PARAMS: &[&str] = &["account_info", "home", "explore", "library_playlists"];
+/// Endpoints whose request/response types are manually maintained.
+const MANUAL_ENDPOINTS: &[&str] = &["search", "search_songs"];
 
-/// Metadata for a single API endpoint, derived from a JSON test data file.
-struct EndpointInfo {
-    /// Module name, e.g., "album", "playlist_audio"
-    module_name: String,
-    /// Python method name, e.g., "get_album", "get_playlist_audio"
-    method_name: String,
-    /// PascalCase type prefix, e.g., "Album", "PlaylistAudio"
-    type_name:   String,
-    /// Path to JSON test data file
-    json_path:   PathBuf,
+/// How the request type is generated for an endpoint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RequestSource {
+    Auto,
+    Manual,
 }
 
-impl EndpointInfo {
+/// How the response types are generated for an endpoint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ResponseSource {
+    AutoFromJson,
+    Manual,
+}
+
+/// Metadata for a single API endpoint, derived from a JSON test data file.
+struct EndpointMeta {
+    /// Module name, e.g., "album", "playlist_audio"
+    module_name:     String,
+    /// Call method suffix, e.g., "playlist_audio" for call_playlist_audio
+    call_name:       String,
+    /// Python method name, e.g., "get_album", "get_playlist_audio"
+    method_name:     String,
+    /// PascalCase type prefix, e.g., "Album", "PlaylistAudio"
+    type_name:       String,
+    /// Path to JSON test data file
+    json_path:       PathBuf,
+    /// How the request type is generated
+    request_source:  RequestSource,
+    /// How the response types are generated
+    response_source: ResponseSource,
+}
+
+impl EndpointMeta {
     /// Parse endpoint metadata from a JSON file path.
     ///
     /// Strips date prefix ("2024_03_get_album" -> "get_album"),
@@ -62,10 +84,13 @@ impl EndpointInfo {
         let type_name = to_pascal_case(&module_name);
 
         Some(Self {
-            module_name,
+            module_name: module_name.clone(),
+            call_name: module_name,
             method_name,
             type_name,
             json_path: json_path.to_path_buf(),
+            request_source: RequestSource::Auto,
+            response_source: ResponseSource::AutoFromJson,
         })
     }
 }
@@ -112,17 +137,26 @@ fn main() {
     }
 
     // Parse and deduplicate endpoints by module name (BTreeMap keeps sorted order)
-    let mut endpoint_map: BTreeMap<String, EndpointInfo> = BTreeMap::new();
+    let mut endpoint_map: BTreeMap<String, EndpointMeta> = BTreeMap::new();
     for json_path in &json_files {
-        if let Some(info) = EndpointInfo::from_json_path(json_path) {
-            endpoint_map.insert(info.module_name.clone(), info);
+        if let Some(meta) = EndpointMeta::from_json_path(json_path) {
+            if MANUAL_ENDPOINTS.contains(&meta.module_name.as_str()) {
+                continue;
+            }
+            endpoint_map.insert(meta.module_name.clone(), meta);
         }
     }
-    let endpoints: Vec<&EndpointInfo> = endpoint_map.values().collect();
+
+    let manual = manual_endpoints(&workspace_root);
+
+    let mut endpoints: Vec<&EndpointMeta> = endpoint_map.values().collect();
+    for meta in &manual {
+        endpoints.push(meta);
+    }
 
     // Generate per-endpoint module files
-    for info in &endpoints {
-        generate_endpoint_file(info, &out_dir);
+    for meta in &endpoints {
+        generate_endpoint_file(meta, &out_dir);
     }
 
     // Generate shared files
@@ -147,24 +181,63 @@ fn collect_json_files(dir: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 
+fn manual_endpoints(workspace_root: &Path) -> Vec<EndpointMeta> {
+    let test_data_dir = workspace_root.join("test").join("data");
+
+    let mut endpoints = Vec::new();
+    for module in MANUAL_ENDPOINTS {
+        let (module_name, type_name, json_name, call_name, method_name) = match *module {
+            "search" => ("search", "Search", "search.json", "search", "search"),
+            "search_songs" => (
+                "search",
+                "SearchSongs",
+                "search_songs.json",
+                "search_songs",
+                "search_songs",
+            ),
+            _ => continue,
+        };
+
+        endpoints.push(EndpointMeta {
+            module_name:     module_name.to_string(),
+            call_name:       call_name.to_string(),
+            method_name:     method_name.to_string(),
+            type_name:       type_name.to_string(),
+            json_path:       test_data_dir.join(json_name),
+            request_source:  RequestSource::Manual,
+            response_source: ResponseSource::Manual,
+        });
+    }
+
+    endpoints
+}
+
 // ---------------------------------------------------------------------------
 // Per-endpoint file generation
 // ---------------------------------------------------------------------------
 
-fn generate_endpoint_file(info: &EndpointInfo, out_dir: &Path) {
-    let endpoint_file = out_dir.join(format!("{}.rs", info.module_name));
+fn generate_endpoint_file(meta: &EndpointMeta, out_dir: &Path) {
+    let endpoint_file = out_dir.join(format!("{}.rs", meta.module_name));
 
-    if is_manually_maintained(&endpoint_file) {
-        println!("Skipping {} (manually maintained)", info.module_name);
+    if meta.request_source == RequestSource::Manual {
+        if meta.response_source == ResponseSource::AutoFromJson {
+            generate_response_only_file(meta, out_dir);
+        }
+        println!("Skipping {} (manual request)", meta.module_name);
         return;
     }
 
-    let raw_response = run_quicktype(&info.json_path, &info.type_name, out_dir);
+    if is_manually_maintained(&endpoint_file) {
+        println!("Skipping {} (manually maintained)", meta.module_name);
+        return;
+    }
+
+    let raw_response = run_quicktype(&meta.json_path, &meta.type_name, out_dir);
     let response_code = strip_quicktype_boilerplate(&raw_response);
-    write_endpoint_file(&endpoint_file, info, &response_code);
+    write_endpoint_file(&endpoint_file, meta, &response_code);
     rustfmt(&endpoint_file);
 
-    println!("Generated {}.rs", info.module_name);
+    println!("Generated {}.rs", meta.module_name);
 }
 
 /// A file is manually maintained if it exists and does NOT contain the
@@ -248,14 +321,14 @@ fn strip_quicktype_boilerplate(raw: &str) -> String {
 }
 
 /// Write the assembled endpoint module file.
-fn write_endpoint_file(path: &Path, info: &EndpointInfo, response_code: &str) {
-    let endpoint_ident = Ident::new(&format!("{}Endpoint", info.type_name), Span::call_site());
-    let request_ident = Ident::new(&format!("{}Request", info.type_name), Span::call_site());
-    let response_ident = Ident::new(&format!("{}Response", info.type_name), Span::call_site());
-    let method_name = &info.method_name;
+fn write_endpoint_file(path: &Path, meta: &EndpointMeta, response_code: &str) {
+    let endpoint_ident = Ident::new(&format!("{}Endpoint", meta.type_name), Span::call_site());
+    let request_ident = Ident::new(&format!("{}Request", meta.type_name), Span::call_site());
+    let response_ident = Ident::new(&format!("{}Response", meta.type_name), Span::call_site());
+    let method_name = &meta.method_name;
 
     // Check if this endpoint requires parameters
-    let needs_params = !ENDPOINTS_WITHOUT_PARAMS.contains(&info.module_name.as_str());
+    let needs_params = !ENDPOINTS_WITHOUT_PARAMS.contains(&meta.module_name.as_str());
 
     let request_def = if needs_params {
         quote! {
@@ -306,16 +379,43 @@ fn write_endpoint_file(path: &Path, info: &EndpointInfo, response_code: &str) {
     writeln!(file, "{response_code}").unwrap();
 }
 
+fn generate_response_only_file(meta: &EndpointMeta, out_dir: &Path) {
+    let response_dir = out_dir.join(&meta.module_name);
+    let response_file = response_dir.join(format!("{}_gen.rs", meta.module_name));
+    fs::create_dir_all(&response_dir).unwrap_or_else(|e| {
+        panic!(
+            "Failed to create response dir {}: {e}",
+            response_dir.display()
+        )
+    });
+    let raw_response = run_quicktype(&meta.json_path, &meta.type_name, out_dir);
+    let response_code = strip_quicktype_boilerplate(&raw_response);
+
+    let mut file = File::create(&response_file)
+        .unwrap_or_else(|e| panic!("Failed to create {}: {e}", response_file.display()));
+
+    writeln!(
+        file,
+        "// Auto-generated by build.rs - do not edit manually\n"
+    )
+    .unwrap();
+    writeln!(file, "use serde::{{Deserialize, Serialize}};").unwrap();
+    writeln!(file, "{response_code}").unwrap();
+    drop(file);
+    rustfmt(&response_file);
+    println!("Generated {}_gen.rs", meta.module_name);
+}
+
 // ---------------------------------------------------------------------------
 // CallStub trait generation
 // ---------------------------------------------------------------------------
 
 /// Generate CallStub trait method implementations for each endpoint
-fn generate_call_stub_methods(endpoints: &[&EndpointInfo]) -> Vec<proc_macro2::TokenStream> {
+fn generate_call_stub_methods(endpoints: &[&EndpointMeta]) -> Vec<proc_macro2::TokenStream> {
     endpoints
         .iter()
         .map(|info| {
-            let method_ident = Ident::new(&format!("call_{}", info.module_name), Span::call_site());
+            let method_ident = Ident::new(&format!("call_{}", info.call_name), Span::call_site());
             let module = Ident::new(&info.module_name, Span::call_site());
             let request_type = Ident::new(&format!("{}Request", info.type_name), Span::call_site());
             let endpoint_type =
@@ -334,12 +434,12 @@ fn generate_call_stub_methods(endpoints: &[&EndpointInfo]) -> Vec<proc_macro2::T
 }
 
 /// Generate dispatch match arms for call_endpoint method
-fn generate_call_endpoint_dispatch(endpoints: &[&EndpointInfo]) -> Vec<proc_macro2::TokenStream> {
+fn generate_call_endpoint_dispatch(endpoints: &[&EndpointMeta]) -> Vec<proc_macro2::TokenStream> {
     endpoints
         .iter()
         .map(|info| {
             let variant = Ident::new(&info.type_name, Span::call_site());
-            let method_ident = Ident::new(&format!("call_{}", info.module_name), Span::call_site());
+            let method_ident = Ident::new(&format!("call_{}", info.call_name), Span::call_site());
             let module = Ident::new(&info.module_name, Span::call_site());
             let request_type = Ident::new(&format!("{}Request", info.type_name), Span::call_site());
 
@@ -368,7 +468,7 @@ fn generate_call_endpoint_dispatch(endpoints: &[&EndpointInfo]) -> Vec<proc_macr
 // endpoint.rs generation (trait + enum)
 // ---------------------------------------------------------------------------
 
-fn generate_endpoint_rs(out_dir: &Path, endpoints: &[&EndpointInfo]) {
+fn generate_endpoint_rs(out_dir: &Path, endpoints: &[&EndpointMeta]) {
     let endpoint_file = out_dir.join("endpoint.rs");
     let mut file = File::create(&endpoint_file).expect("Failed to create endpoint.rs");
 
@@ -470,7 +570,7 @@ fn generate_endpoint_rs(out_dir: &Path, endpoints: &[&EndpointInfo]) {
 // lib.rs generation
 // ---------------------------------------------------------------------------
 
-fn generate_lib_rs(out_dir: &Path, endpoints: &[&EndpointInfo]) {
+fn generate_lib_rs(out_dir: &Path, endpoints: &[&EndpointMeta]) {
     let lib_file = out_dir.join("lib.rs");
     let mut file = File::create(&lib_file).expect("Failed to create lib.rs");
 
@@ -481,8 +581,12 @@ fn generate_lib_rs(out_dir: &Path, endpoints: &[&EndpointInfo]) {
     .unwrap();
     writeln!(file, "pub mod endpoint;\n").unwrap();
 
+    let mut modules: BTreeMap<String, ()> = BTreeMap::new();
     for info in endpoints {
-        let module_ident = Ident::new(&info.module_name, Span::call_site());
+        modules.insert(info.module_name.clone(), ());
+    }
+    for module_name in modules.keys() {
+        let module_ident = Ident::new(module_name, Span::call_site());
         let code = quote! { pub mod #module_ident; };
         writeln!(file, "{code}").unwrap();
     }
