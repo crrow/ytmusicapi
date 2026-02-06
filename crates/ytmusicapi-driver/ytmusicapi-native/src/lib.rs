@@ -17,6 +17,7 @@ mod client;
 mod error;
 mod request;
 
+pub use auth::{Auth, CookieAuth};
 pub use client::YTMusic;
 pub use error::{Error, Result};
 pub use ytmusicapi_types::endpoint::{CallStub, Endpoint};

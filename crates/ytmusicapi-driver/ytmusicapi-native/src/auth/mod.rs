@@ -12,4 +12,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Placeholder: Authentication module will be implemented in Task 2
+mod cookie;
+
+pub use cookie::CookieAuth;
+use reqwest::header::HeaderMap;
+use crate::Result;
+
+/// Trait for authentication mechanisms
+pub trait Auth: Send + Sync {
+    /// Apply authentication headers to the request
+    fn apply_headers(&self, headers: &mut HeaderMap) -> Result<()>;
+
+    /// Get raw cookie string if available
+    fn cookie(&self) -> Option<&str>;
+}
