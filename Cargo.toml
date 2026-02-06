@@ -38,6 +38,7 @@ members = [
     "crates/ytmusicapi-sys",
     "crates/ytmusicapi-paths",
     "crates/ytmusicapi-driver/ytmusicapi-py",
+    "crates/ytmusicapi-driver/ytmusicapi-native",
     "crates/ytmusicapi-types",
 ]
 
