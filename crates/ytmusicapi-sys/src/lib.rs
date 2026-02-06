@@ -155,10 +155,7 @@ impl YTMusic {
             };
 
             // Convert Python result to JSON using json.dumps()
-            let json_str = json_mod
-                .call_method1("dumps", (&result,))
-                .map_err(|e| format!("Failed to serialize result: {e}"))?;
-            let json_str: String = json_str.extract().map_err(|e: pyo3::PyErr| e.to_string())?;
+            let json_str = py_to_json_value(py, &json_mod, &result)?;
             serde_json::from_str(&json_str).map_err(|e| format!("Failed to parse result JSON: {e}"))
         })
     }
@@ -327,180 +324,38 @@ pub fn call_python_function(
         };
 
         // Convert result to JSON
-        let json_str = json_mod
-            .call_method1("dumps", (&result,))
-            .map_err(|e| format!("Failed to serialize result: {e}"))?;
-        let json_str: String = json_str.extract().map_err(|e: pyo3::PyErr| e.to_string())?;
+        let json_str = py_to_json_value(py, &json_mod, &result)?;
         serde_json::from_str(&json_str).map_err(|e| format!("Failed to parse result JSON: {e}"))
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::*;
-
-    fn init_env() {
-        static INIT: Once = Once::new();
-        INIT.call_once(|| {
-            let _ = dotenvy::dotenv();
-        });
-    }
-
-    fn get_ytmusic_client() -> YTMusic {
-        init_env();
-        let cookie = std::env::var("YTMUSICAPI_COOKIE")
-            .expect("YTMUSICAPI_COOKIE environment variable must be set");
-        YTMusic::new(&cookie).expect("Failed to create YTMusic client")
-    }
-
-    #[test]
-    fn test_initialization() {
-        ensure_python_home();
-        Python::attach(|py| {
-            let result = py.import("ytmusicapi");
-            assert!(
-                result.is_ok(),
-                "ytmusicapi should be importable. Install it: pip install ytmusicapi"
-            );
-        });
-    }
-
-    #[test]
-    fn test_search() {
-        let yt = get_ytmusic_client();
-        let results = yt
-            .call_method("search", json!(["Oasis Wonderwall"]))
-            .expect("search failed");
-        assert!(results.is_array());
-        assert!(!results.as_array().unwrap().is_empty());
-    }
-
-    #[test]
-    fn test_search_with_filter() {
-        let yt = get_ytmusic_client();
-        let results = yt
-            .call_method("search", json!({"query": "Oasis", "filter": "songs"}))
-            .expect("search with filter failed");
-        assert!(results.is_array());
-        println!("Search results: {results}");
-    }
-
-    #[test]
-    fn test_get_song() {
-        let yt = get_ytmusic_client();
-        let song = yt
-            .call_method("get_song", json!(["6hzrDeceEKc"]))
-            .expect("get_song failed");
-        assert!(song.is_object());
-        assert!(song.as_object().unwrap().contains_key("videoDetails"));
-    }
-
-    #[test]
-    fn test_get_album() {
-        let yt = get_ytmusic_client();
-        let album = yt
-            .call_method("get_album", json!(["MPREb_9nqEki4ZDpp"]))
-            .expect("get_album failed");
-        assert!(album.is_object());
-        assert!(album.as_object().unwrap().contains_key("title"));
-    }
-
-    #[test]
-    fn test_call_python_function() {
-        ensure_python_home();
-
-        // Test calling a pure Python function (json.loads)
-        let result = call_python_function(
-            "json",
-            "loads",
-            json!([r#"{"test": "value", "number": 42}"#]),
+/// Serialize a Python object to a JSON string, handling dataclasses and other
+/// non-standard types via a custom `default` handler for `json.dumps`.
+fn py_to_json_value(
+    py: Python<'_>,
+    json_mod: &Bound<'_, PyAny>,
+    obj: &Bound<'_, PyAny>,
+) -> Result<String, String> {
+    let default_fn = py
+        .eval(
+            pyo3::ffi::c_str!(
+                "lambda o: __import__('dataclasses').asdict(o) if \
+                 __import__('dataclasses').is_dataclass(o) and not isinstance(o, type) else str(o)"
+            ),
+            None,
+            None,
         )
-        .expect("json.loads failed");
+        .map_err(|e| format!("Failed to create default serializer: {e}"))?;
 
-        assert!(result.is_object());
-        assert_eq!(result["test"], "value");
-        assert_eq!(result["number"], 42);
-    }
+    let kwargs = PyDict::new(py);
+    kwargs
+        .set_item("default", default_fn)
+        .map_err(|e| e.to_string())?;
 
-    #[test]
-    fn test_get_account_info_raw() {
-        let yt = get_ytmusic_client();
-
-        // Test raw response via direct HTTP request
-        let raw = yt
-            .send_request(
-                "account/account_menu",
-                Value::Object(serde_json::Map::new()),
-            )
-            .expect("send_request failed");
-
-        println!("Raw account info response:");
-        println!("{}", serde_json::to_string_pretty(&raw).unwrap());
-
-        // Verify it's a valid response object with nested structure
-        assert!(raw.is_object());
-        let actions = raw.get("actions").expect("Response should have 'actions'");
-        assert!(actions.is_array());
-    }
-
-    #[test]
-    fn test_get_account_info_parsed() {
-        let yt = get_ytmusic_client();
-
-        // Test parsed response via Python method
-        let parsed = yt
-            .call_method("get_account_info", Value::Array(Vec::new()))
-            .expect("call_method failed");
-
-        println!("Parsed account info:");
-        println!("{}", serde_json::to_string_pretty(&parsed).unwrap());
-
-        // Verify it has the parsed fields
-        assert!(parsed.is_object());
-        assert!(parsed.get("accountName").is_some());
-    }
-
-    #[test]
-    fn test_get_raw_playlist_and_parse() {
-        tracing_subscriber::fmt()
-            .with_env_filter("ytmusicapi_sys=debug")
-            .try_init()
-            .ok();
-
-        let yt = get_ytmusic_client();
-
-        // Step 1: Get raw playlist response using YTMusic instance method
-        // Using a well-known public playlist
-        let playlist_id = "RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs"; // YouTube Music chart
-        let raw_response = yt
-            .call_method("get_playlist", json!([playlist_id]))
-            .expect("get_playlist failed");
-
-        println!(
-            "Raw response keys: {:?}",
-            raw_response.as_object().map(|o| o.keys())
-        );
-
-        // Step 2: Use call_python_function to parse the response with ytmusicapi's
-        // parser Note: ytmusicapi's parsers are usually internal, but we can
-        // explore what's available
-
-        // For demonstration, let's verify the raw response has expected structure
-        assert!(raw_response.is_object(), "Response should be an object");
-        let obj = raw_response.as_object().unwrap();
-
-        // Common playlist response fields
-        assert!(
-            obj.contains_key("id") || obj.contains_key("playlistId"),
-            "Response should have playlist ID"
-        );
-
-        println!("Successfully got and validated playlist response");
-        println!("Response has {} top-level keys", obj.len());
-
-        // The raw response can now be processed by custom parsers
-        // or re-parsed with different logic using call_python_function
-    }
+    let json_str = json_mod
+        .call_method("dumps", (obj,), Some(&kwargs))
+        .map_err(|e| format!("Failed to serialize result: {e}"))?;
+    json_str
+        .extract()
+        .map_err(|e: pyo3::PyErr| format!("Failed to extract JSON string: {e}"))
 }

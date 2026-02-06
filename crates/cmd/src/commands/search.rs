@@ -129,11 +129,22 @@ impl SearchCommand {
                     .search_songs(request)
                     .with_context(|| "Failed to call 'search'")
             }
-            Some(other) => {
-                bail!(
-                    "Typed response for filter '{:?}' is not implemented. Use `call search --raw`.",
-                    other
-                )
+            Some(filter) => {
+                let request = SearchRequest {
+                    query:           self.query,
+                    filter:          Some(filter.into()),
+                    scope:           self.scope.map(Into::into),
+                    limit:           self.limit,
+                    ignore_spelling: self.ignore_spelling,
+                };
+                request
+                    .validate()
+                    .map_err(|e| anyhow::anyhow!(e))
+                    .with_context(|| "Invalid search parameters")?;
+
+                client
+                    .search(request)
+                    .with_context(|| "Failed to call 'search'")
             }
         }
     }

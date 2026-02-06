@@ -60,10 +60,13 @@ impl YTMusic {
         let mut args =
             serde_json::to_value(&request).map_err(|source| Error::SerializeRequest { source })?;
 
-        // Handle unit struct serialization (null -> empty array)
-        // Unit structs serialize to null, but Python expects an array or object
+        // Python FFI expects args as an array (positional) or object (kwargs).
+        // Unit structs serialize to null, String newtypes serialize to a bare string —
+        // wrap both into an array so they become valid positional args.
         if args.is_null() {
             args = serde_json::json!([]);
+        } else if args.is_string() {
+            args = serde_json::json!([args]);
         }
 
         // 2. Call Python method

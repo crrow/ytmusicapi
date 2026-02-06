@@ -26,9 +26,16 @@ use quote::quote;
 
 /// Endpoints that don't require request parameters
 /// Their Request type will be a unit struct instead of wrapping a String
-const ENDPOINTS_WITHOUT_PARAMS: &[&str] = &["account_info", "home", "explore", "library_playlists"];
+const ENDPOINTS_WITHOUT_PARAMS: &[&str] = &[
+    "account_info",
+    "home",
+    "explore",
+    "library_playlists",
+    "saved_episodes",
+    "playlist",
+];
 /// Endpoints whose request/response types are manually maintained.
-const MANUAL_ENDPOINTS: &[&str] = &["search", "search_songs"];
+const MANUAL_ENDPOINTS: &[&str] = &["search", "search_songs", "user"];
 
 /// How the request type is generated for an endpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -45,6 +52,7 @@ enum ResponseSource {
 }
 
 /// Metadata for a single API endpoint, derived from a JSON test data file.
+#[derive(Debug, Clone)]
 struct EndpointMeta {
     /// Module name, e.g., "album", "playlist_audio"
     module_name:     String,
@@ -140,14 +148,15 @@ fn main() {
     let mut endpoint_map: BTreeMap<String, EndpointMeta> = BTreeMap::new();
     for json_path in &json_files {
         if let Some(meta) = EndpointMeta::from_json_path(json_path) {
-            if MANUAL_ENDPOINTS.contains(&meta.module_name.as_str()) {
-                continue;
-            }
             endpoint_map.insert(meta.module_name.clone(), meta);
         }
     }
 
-    let manual = manual_endpoints(&workspace_root);
+    let manual = manual_endpoints(&workspace_root, &endpoint_map);
+
+    for module in MANUAL_ENDPOINTS {
+        endpoint_map.remove(*module);
+    }
 
     let mut endpoints: Vec<&EndpointMeta> = endpoint_map.values().collect();
     for meta in &manual {
@@ -181,32 +190,68 @@ fn collect_json_files(dir: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 
-fn manual_endpoints(workspace_root: &Path) -> Vec<EndpointMeta> {
+fn manual_endpoints(
+    workspace_root: &Path,
+    discovered: &BTreeMap<String, EndpointMeta>,
+) -> Vec<EndpointMeta> {
     let test_data_dir = workspace_root.join("test").join("data");
 
     let mut endpoints = Vec::new();
     for module in MANUAL_ENDPOINTS {
-        let (module_name, type_name, json_name, call_name, method_name) = match *module {
-            "search" => ("search", "Search", "search.json", "search", "search"),
-            "search_songs" => (
+        if *module == "search_songs" {
+            let (module_name, type_name, json_name, call_name, method_name) = (
                 "search",
                 "SearchSongs",
                 "search_songs.json",
                 "search_songs",
                 "search_songs",
-            ),
-            _ => continue,
+            );
+
+            endpoints.push(EndpointMeta {
+                module_name:     module_name.to_string(),
+                call_name:       call_name.to_string(),
+                method_name:     method_name.to_string(),
+                type_name:       type_name.to_string(),
+                json_path:       test_data_dir.join(json_name),
+                request_source:  RequestSource::Manual,
+                response_source: ResponseSource::Manual,
+            });
+            continue;
+        }
+
+        if let Some(meta) = discovered.get(*module) {
+            let mut meta = meta.clone();
+            meta.request_source = RequestSource::Manual;
+            meta.response_source = ResponseSource::Manual;
+            endpoints.push(meta);
+            continue;
+        }
+
+        // Fallback for manual endpoints without JSON fixtures.
+        let json_name = if test_data_dir.join(format!("get_{}.json", module)).exists() {
+            format!("get_{}.json", module)
+        } else {
+            format!("{}.json", module)
+        };
+        let method_name = if json_name.starts_with("get_") {
+            format!("get_{}", module)
+        } else {
+            module.to_string()
         };
 
         endpoints.push(EndpointMeta {
-            module_name:     module_name.to_string(),
-            call_name:       call_name.to_string(),
-            method_name:     method_name.to_string(),
-            type_name:       type_name.to_string(),
-            json_path:       test_data_dir.join(json_name),
-            request_source:  RequestSource::Manual,
+            module_name: module.to_string(),
+            call_name: module.to_string(),
+            method_name,
+            type_name: to_pascal_case(module),
+            json_path: test_data_dir.join(json_name),
+            request_source: RequestSource::Manual,
             response_source: ResponseSource::Manual,
         });
+        eprintln!(
+            "Warning: manual endpoint '{}' not found in discovered JSON metadata; using fallback",
+            module
+        );
     }
 
     endpoints

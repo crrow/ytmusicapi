@@ -38,8 +38,8 @@ pub struct UserResponse {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Playlists {
-    pub browse_id: String,
-    pub params:    String,
+    pub browse_id: Option<String>,
+    pub params:    Option<String>,
     pub results:   Vec<Result>,
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
