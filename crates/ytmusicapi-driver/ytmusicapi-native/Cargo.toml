@@ -19,6 +19,9 @@ sha1 = "0.10"
 cookie = "0.18"
 hex = "0.4"
 
+# Date/time for context generation
+chrono = "0.4"
+
 # Error handling
 thiserror = "2"
 
