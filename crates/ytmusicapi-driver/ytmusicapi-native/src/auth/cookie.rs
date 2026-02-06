@@ -41,7 +41,7 @@ fn extract_sapisid(raw_cookie: &str) -> crate::Result<String> {
     use cookie::Cookie;
 
     // Remove quotes and parse
-    let cookie_str = raw_cookie.replace('"', "");
+    let cookie_str = raw_cookie.trim().trim_matches('"');
 
     for cookie_part in cookie_str.split(';') {
         let cookie_part = cookie_part.trim();
