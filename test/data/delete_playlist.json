@@ -1,0 +1,73 @@
+{
+  "command": {
+    "clickTrackingParams": "IhMIoYvltZnEkgMVtFadCR37XRb5ygEE_uE7kg==",
+    "commandExecutorCommand": {
+      "commands": [
+        {
+          "clickTrackingParams": "IhMIoYvltZnEkgMVtFadCR37XRb5ygEE_uE7kg==",
+          "handlePlaylistDeletionCommand": {
+            "playlistId": "PL5L9MOSyTkI19pK4wJxTe9FGwidP0KRdS"
+          }
+        },
+        {
+          "clickTrackingParams": "IhMIoYvltZnEkgMVtFadCR37XRb5ygEE_uE7kg==",
+          "removeFromGuideSectionAction": {
+            "guideEntryId": "PL5L9MOSyTkI19pK4wJxTe9FGwidP0KRdS",
+            "handlerData": "GUIDE_ACTION_REMOVE_FROM_PLAYLISTS"
+          }
+        }
+      ]
+    }
+  },
+  "responseContext": {
+    "consistencyTokenJar": {
+      "encryptedTokenJarContents": "AAsGu9nHmzioVSqBZ9jUJs99fXeMdCSMo1eL2zUUzAlM79qLpMrzC3Q3GkMe_bHmGfUo3-RzzrOsRwolqWYbJ7KgE4_CvCgN-MQQH11Q1QLwcwhds70iYREiPf31tFLRf30jmiJFB92btwtVjNETDdzCYIBJDI52WV2o12NNud4fSecB53q7zdWj3RXK39fXgUFeRQ",
+      "expirationSeconds": "600"
+    },
+    "serviceTrackingParams": [
+      {
+        "params": [
+          {
+            "key": "c",
+            "value": "WEB_REMIX"
+          },
+          {
+            "key": "cver",
+            "value": "1.20260206.01.00"
+          },
+          {
+            "key": "yt_li",
+            "value": "1"
+          },
+          {
+            "key": "DeletePlaylist_rid",
+            "value": "0xf9a2dc98237a4ec3"
+          }
+        ],
+        "service": "CSI"
+      },
+      {
+        "params": [
+          {
+            "key": "logged_in",
+            "value": "1"
+          }
+        ],
+        "service": "GFEEDBACK"
+      },
+      {
+        "params": [
+          {
+            "key": "client.version",
+            "value": "1.20000101"
+          },
+          {
+            "key": "client.name",
+            "value": "WEB_REMIX"
+          }
+        ],
+        "service": "ECATCHER"
+      }
+    ]
+  }
+}

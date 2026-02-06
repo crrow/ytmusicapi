@@ -1,0 +1,52 @@
+[
+  {
+    "artists": [
+      {
+        "id": "UCyqq-aiu3vEHuf5NhwmOJcw",
+        "name": "Lana Del Rey"
+      }
+    ],
+    "browseId": "MPREb_o27I1MtM2N0",
+    "playlistId": "OLAK5uy_kmEKSBdo7rCLJIuYp2o0N5nLPi2fiDOas",
+    "thumbnails": [
+      {
+        "height": 226,
+        "url": "https://lh3.googleusercontent.com/5avgSjCCPIU_kBq5md2WqLJShTL7UuOzP3XcP0UrVYzT1a4xw0Y0DraI-J2QXWfGrU-ldorKOqQ74s2S=w226-h226-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://lh3.googleusercontent.com/5avgSjCCPIU_kBq5md2WqLJShTL7UuOzP3XcP0UrVYzT1a4xw0Y0DraI-J2QXWfGrU-ldorKOqQ74s2S=w544-h544-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "Chemtrails Over The Country Club",
+    "type": "Album",
+    "year": "2021"
+  },
+  {
+    "artists": [
+      {
+        "id": "UC3bar9BBJgIo_ORR4HuCI0Q",
+        "name": "Ralph"
+      }
+    ],
+    "browseId": "MPREb_4bgYlFyg56q",
+    "playlistId": "OLAK5uy_mk6TXH4VmIpVzV3JE4LjGC0LR9pDIU19c",
+    "thumbnails": [
+      {
+        "height": 226,
+        "url": "https://lh3.googleusercontent.com/Y-IFzUP_TfoI9ku6GBfClRjkl8E2ukncugKHk2kYzdK_WaKVM6ZGZAoLGQqx9SF8V9zsIIt-kdfd5tA=w226-h226-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://lh3.googleusercontent.com/Y-IFzUP_TfoI9ku6GBfClRjkl8E2ukncugKHk2kYzdK_WaKVM6ZGZAoLGQqx9SF8V9zsIIt-kdfd5tA=w544-h544-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "Something More",
+    "type": "Single",
+    "year": "2016"
+  }
+]

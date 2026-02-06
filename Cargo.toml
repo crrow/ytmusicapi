@@ -47,15 +47,20 @@ axum-tracing-opentelemetry = "0.33.0"
 bon = "^3.6"
 bytes = "^1.11"
 chrono = "^0.4"
+cucumber = "^0.21"
 derive_more = { version = "2.0", features = ["full"] }
 dirs = "^6.0"
+dotenvy = "^0.15"
 futures = "^0.3"
+heck = "^0.5"
 http = "^1"
 lazy_static = "^1.4"
 once_cell = "^1.20"
+prettyplease = "^0.2"
 prometheus = "^0.14"
 prost = "^0.14"
 protobuf = "^3.7"
+quote = "^1.0"
 reqwest = "^0.13"
 serde = { version = "^1.0", features = ["derive"] }
 serde_json = "1.0.143"
@@ -63,6 +68,7 @@ smart-default = "0.7"
 snafu = "^0.8"
 strum = "^0.27"
 strum_macros = "^0.27"
+syn = { version = "^2.0", features = ["full"] }
 tokio = { version = "^1.45", features = ["full", "tracing"] }
 tokio-util = "^0.7"
 tonic = "^0.14"
@@ -77,6 +83,7 @@ tower = "^0.5"
 tower-http = { version = "^0.6", features = ["cors"] }
 tracing = "^0.1"
 tracing-subscriber = { version = "^0.3", features = ["env-filter"] }
+typify = "^0.2"
 validator = "0.20"
 
 # Internal workspace crates (use =version to keep in sync with workspace version)

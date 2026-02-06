@@ -1,0 +1,35 @@
+{
+  "author": {
+    "id": "UC3oBmxpbK69w8jBocr9sGYA",
+    "name": "bigwatermelon"
+  },
+  "description": "Podcast episodes you have saved for later",
+  "duration": "0 seconds",
+  "duration_seconds": 0,
+  "id": null,
+  "owned": false,
+  "privacy": "PUBLIC",
+  "related": [],
+  "thumbnails": [
+    {
+      "height": 192,
+      "url": "https://www.gstatic.com/youtube/media/ytm/images/pbg/saved-episodes-@192.png",
+      "width": 192
+    },
+    {
+      "height": 576,
+      "url": "https://www.gstatic.com/youtube/media/ytm/images/pbg/saved-episodes-@576.png",
+      "width": 576
+    },
+    {
+      "height": 1200,
+      "url": "https://www.gstatic.com/youtube/media/ytm/images/pbg/saved-episodes-@1200.png",
+      "width": 1200
+    }
+  ],
+  "title": "Episodes for Later",
+  "trackCount": 0,
+  "tracks": [],
+  "views": null,
+  "year": "2026"
+}

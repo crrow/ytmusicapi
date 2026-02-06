@@ -1,0 +1,830 @@
+[
+  {
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": "Top result",
+    "duration": "4:19",
+    "duration_seconds": 259,
+    "resultType": "song",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w120-h120-l90-rj",
+        "width": 120
+      }
+    ],
+    "title": "Wonderwall",
+    "videoId": "rj5wZqReXQE",
+    "videoType": "MUSIC_VIDEO_TYPE_ATV"
+  },
+  {
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": "More from YouTube",
+    "duration": "4:07",
+    "duration_seconds": 247,
+    "resultType": "video",
+    "thumbnails": [
+      {
+        "height": 225,
+        "url": "https://i.ytimg.com/vi/Ve1EbKsNCdw/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3kToDJTlOdsjZVa7MwjOtiiHegm_Q",
+        "width": 400
+      }
+    ],
+    "title": "Wonderwall",
+    "videoId": "Ve1EbKsNCdw",
+    "videoType": "MUSIC_VIDEO_TYPE_OMV",
+    "views": "7.8M",
+    "year": null
+  },
+  {
+    "artists": [
+      {
+        "id": "UCYedbGSCFDmjkiaWX_WQgSg",
+        "name": "WE ARE ROBOT"
+      }
+    ],
+    "category": "More from YouTube",
+    "duration": "4:17",
+    "duration_seconds": 257,
+    "resultType": "video",
+    "thumbnails": [
+      {
+        "height": 225,
+        "url": "https://i.ytimg.com/vi/ajHr7fEmfms/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3n2aTuHpyJECm9EkYY9FzYcjKMK9w",
+        "width": 400
+      }
+    ],
+    "title": "Oasis 'Wonderwall' Live in Dublin 16th August 2025 PRO ish SHOT in 4K",
+    "videoId": "ajHr7fEmfms",
+    "videoType": "MUSIC_VIDEO_TYPE_UGC",
+    "views": "158K",
+    "year": null
+  },
+  {
+    "artists": [
+      {
+        "id": "UCWa-z-EGjZRpTIZIMZu7EHw",
+        "name": "OkayThen"
+      }
+    ],
+    "category": "More from YouTube",
+    "duration": "4:48",
+    "duration_seconds": 288,
+    "resultType": "video",
+    "thumbnails": [
+      {
+        "height": 225,
+        "url": "https://i.ytimg.com/vi/jBZUq-_e7SM/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3nPjXbnRQgdHyrn6AHPSpcvtR2NGg",
+        "width": 400
+      }
+    ],
+    "title": "Oasis - Wonderwall (Best Ever Live Version) HQ",
+    "videoId": "jBZUq-_e7SM",
+    "videoType": "MUSIC_VIDEO_TYPE_UGC",
+    "views": "3.6M",
+    "year": null
+  },
+  {
+    "artist": "Oasis",
+    "browseId": "UCmMUZbaYdNH0bEd1PAlAqsA",
+    "category": null,
+    "radioId": "RDEMkjHYJjL1a3xspEyVkhHAsg",
+    "resultType": "artist",
+    "shuffleId": "RDAOkjHYJjL1a3xspEyVkhHAsg",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/AjCOdivV_ug-XPQFP8p5X4Ya_y85yXqtHdJ5_dfc_zGtySgHodvRhhasWgON9u_B_6-JyH3lHCjvpw=w60-h60-p-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/AjCOdivV_ug-XPQFP8p5X4Ya_y85yXqtHdJ5_dfc_zGtySgHodvRhhasWgON9u_B_6-JyH3lHCjvpw=w120-h120-p-l90-rj",
+        "width": 120
+      }
+    ]
+  },
+  {
+    "album": null,
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "feedbackTokens": {
+      "add": "AB9zfpI90Fdlo4sj_CI-xTpu9vIfVcnTDkDqW_UXq2kLOkqsYKkffix1Zcy-JTR0FVGYxZhMjEx-bmWxRo0FXUaQkI1_t2WCHQ",
+      "remove": "AB9zfpInH-gKNd-gPKe_eJFhfsJxAQLOke9VyqXJGWbTPQGVt2kvaoor_CPUswnbmqGh_uFgZBQtm7OqrjUUfGOT9WC0FfI0NA"
+    },
+    "inLibrary": false,
+    "isExplicit": false,
+    "listenAgainFeedbackTokens": {
+      "pin": "AB9zfpJ0Z88QTLb9F7zkoTIb5n7_GYROTNPnY6I5ma4ZC8n-JWjleetQgZ7u6t7nAjUGZ85aWHuBoF_zAJ0ntdwiZK6lUgkPek0fzD9QZJlGXtoJUjvJWF8",
+      "unpin": "AB9zfpINjVcXn73Eb0bXVBetN-A232PB5VDebER_IzgVSARfwmm1LOsWYyv7VrxYvAv7_li_FdQfyr9YGdJfyIFbVp4izcFkH64HPmIsDBvYoxuDI8LBB5I"
+    },
+    "pinnedToListenAgain": false,
+    "resultType": "song",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/CYRTncU6MzK5YXfEkdG0vY5d_TAN8p6DTAhSN8TPm1wq9XZBlcbg9-OSyDKvC97EccclOe3tZLeUh_Ab=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/CYRTncU6MzK5YXfEkdG0vY5d_TAN8p6DTAhSN8TPm1wq9XZBlcbg9-OSyDKvC97EccclOe3tZLeUh_Ab=w120-h120-l90-rj",
+        "width": 120
+      }
+    ],
+    "title": "Wonderwall (Unplugged)",
+    "videoId": "Hj0aJ1R2UAw",
+    "videoType": "MUSIC_VIDEO_TYPE_ATV",
+    "views": "3.2M",
+    "year": null
+  },
+  {
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "browseId": "MPREb_9nqEki4ZDpp",
+    "category": null,
+    "duration": null,
+    "isExplicit": false,
+    "playlistId": "OLAK5uy_lGQfnMNGvYCRdDq9ZLzJV2BJL2aHQsz9Y",
+    "resultType": "album",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w120-h120-l90-rj",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w226-h226-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w544-h544-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "(What's The Story) Morning Glory? (Remastered)",
+    "type": "Album",
+    "year": "1995"
+  },
+  {
+    "album": null,
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "feedbackTokens": {
+      "add": "AB9zfpJWHWkxMPYIpk2Algmt69feO9MOjNEcHD_PqAvOP-9ll4WgIo92KAKpBnD4gQgjRI_--EUpJX8Ii7n7vxPGshUrgPfUag",
+      "remove": "AB9zfpKOsoOvpl0pdMQFsEKaqnM4udtHtMAqnRc_QrAvLrUp4LclvODWnMCWemqlwhZr7NMSggb6tYPMxZCMZI85Ird8xn2zOQ"
+    },
+    "inLibrary": false,
+    "isExplicit": false,
+    "listenAgainFeedbackTokens": {
+      "pin": "AB9zfpIxllQQPP6AceLAmR6NJqg1bK7nLBIdB9V3cSg8k-gxpQzwJO-gU1Jz2A93eIbl9TG76AjNTbmNCOxXx0fSR3TSACOO46XWH0L5Yh87bGbaE8PNbQc",
+      "unpin": "AB9zfpJfPN7qteCc8tjVl-B7CU82f7rKoAv1TGbU1ncjPi1ehacWXLSasT1SmJccNMhnHEdIXled94X08dLlDnII3Ovi06rKQH-zDiEMPbBKAjOPV5D2hHg"
+    },
+    "pinnedToListenAgain": false,
+    "resultType": "song",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w120-h120-l90-rj",
+        "width": 120
+      }
+    ],
+    "title": "Don't Look Back in Anger",
+    "videoId": "X59TlszGtfM",
+    "videoType": "MUSIC_VIDEO_TYPE_ATV",
+    "views": "790M",
+    "year": null
+  },
+  {
+    "album": null,
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "feedbackTokens": {
+      "add": "AB9zfpIxIinisvucap6fF8xCuF3w6oWzN6-F7Kve-xOZFv_SEjD6_-pF4v9PdYbVPL2dQArLmrw9jv5IOMrVS7kE_Knmh7s4Ug",
+      "remove": "AB9zfpL5seZbqzwV9w_eJyiAlqzCsf2OxQGUdEpnkqjcnXjS4ZM8l34JcKWqEQdfUXKI7gBuOgaFbCgRXHZSQcD-G26ncSBfCA"
+    },
+    "inLibrary": false,
+    "isExplicit": true,
+    "listenAgainFeedbackTokens": {
+      "pin": "AB9zfpJOGh8FVQtRzaUtI2_f0v8mA4n94mUUpv_bNXcRLYThzmZskBgmeSsuCrwaGk1tYEq9ASV5ebvJIILlG4ig4YvRF4mNhalO1ovpeRDTH8Y6fnWhRBo",
+      "unpin": "AB9zfpKldzERrM71-uezdydAEuvhZslWERkP5wuld7kd2gUyaWBNcpIS69ExWaMiIZWSgL9ZgxRH2mJpVfYIUDhY4ushg_ukzS8wgUY1BcvrjPlXtspPmRc"
+    },
+    "pinnedToListenAgain": false,
+    "resultType": "song",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/CPNaZDXJHkp9Y-4rURaHESDShzvdFONTtemfz1XJBhHqc0A3LCOdaKTRp7VXViXu7r6OWIp9cqi4_1o=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/CPNaZDXJHkp9Y-4rURaHESDShzvdFONTtemfz1XJBhHqc0A3LCOdaKTRp7VXViXu7r6OWIp9cqi4_1o=w120-h120-l90-rj",
+        "width": 120
+      }
+    ],
+    "title": "Wonderwall (Live from Dublin, 16 August '25)",
+    "videoId": "lvCwNoIqAAg",
+    "videoType": "MUSIC_VIDEO_TYPE_ATV",
+    "views": "1.7M",
+    "year": null
+  },
+  {
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "resultType": "video",
+    "thumbnails": [
+      {
+        "height": 225,
+        "url": "https://i.ytimg.com/vi/bx1Bh8ZvH84/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3nTWReOwPrwHjPF5BprvzcbEpmMRw",
+        "width": 400
+      }
+    ],
+    "title": "Wonderwall (Official Video)",
+    "videoId": "bx1Bh8ZvH84",
+    "videoType": "MUSIC_VIDEO_TYPE_OMV",
+    "views": "499M",
+    "year": null
+  },
+  {
+    "artists": [
+      {
+        "id": "UCa2Nr1Qm93k07VuwEXCnrog",
+        "name": "Pizza Music"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "resultType": "video",
+    "thumbnails": [
+      {
+        "height": 225,
+        "url": "https://i.ytimg.com/vi/NbSzTi0d6pQ/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3lcZXs0IOppBC2A4ZJlEzoQtH-oZg",
+        "width": 400
+      }
+    ],
+    "title": "Oasis - Wonderwall (Lyrics)",
+    "videoId": "NbSzTi0d6pQ",
+    "videoType": "MUSIC_VIDEO_TYPE_UGC",
+    "views": "4.8M",
+    "year": null
+  },
+  {
+    "album": null,
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "feedbackTokens": {
+      "add": "AB9zfpIMfTN3DJ6p9BNLGdqXnSWL0CD793fb8Iub399_BtrHQRWGaDa0n--tdiULcygPaaecEa0eSgnjfjOfHSNOhD55WRMoyw",
+      "remove": "AB9zfpL4XAnLd9rsxDEVhwPtKfBqfUY2Le-rhPDnoLTWPwJUGnspAPEu6iVErVtwsOWdoycCqFrSwhDX-yRqxX0YBdKhmKe4og"
+    },
+    "inLibrary": false,
+    "isExplicit": true,
+    "listenAgainFeedbackTokens": {
+      "pin": "AB9zfpLC2VyoToh2DNE8s6sOFgmuT0myRzebxOAiLx1lPeVCBzoDvpp8Yip4lygv6yCopQwibHfPisUtg7Y-paKK7bwRQDkL8EM5_m0UsaBNwHnqQ_d0hH8",
+      "unpin": "AB9zfpLSX2LZ4nuRaPsKbIO9nYqHQO5wiIymGF6D-M_xHlEO4tX2KzUa1knlpa-csWB2K7Hfo-DNNCd17yolKHsCmnocITtgwqRWRGow-JxfKK65Lh7zJdI"
+    },
+    "pinnedToListenAgain": false,
+    "resultType": "song",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/g2WwgRKMd0qmt5qrqEra_6zuOQXAy34FlfqZ45aFvndzsPJqo67kEetvwHIojj3kplJqm_KWJ6_Gi9LU=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/g2WwgRKMd0qmt5qrqEra_6zuOQXAy34FlfqZ45aFvndzsPJqo67kEetvwHIojj3kplJqm_KWJ6_Gi9LU=w120-h120-l90-rj",
+        "width": 120
+      }
+    ],
+    "title": "Wonderwall (Live at Knebworth, 10 August '96)",
+    "videoId": "IaaSTr5Nx5M",
+    "videoType": "MUSIC_VIDEO_TYPE_ATV",
+    "views": "9.2M",
+    "year": null
+  },
+  {
+    "album": null,
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "feedbackTokens": {
+      "add": "AB9zfpIAHl_4Tim12twyvarfMNXeqSBv4esSQFo_kj9skuCaS8-oHbHECQFke_B0yq0XtI_KAG-kpUCkGRfci2DksTCoVtSFTQ",
+      "remove": "AB9zfpLfYkrD8Fs2jHoRx9x1AeTwhjD9QjjRLaMCvj5dThBV1yP8UmlaiAZ1TlY7C7SPKG3oXLG0gKiUbuV-q2-uqjRXpBQ6uw"
+    },
+    "inLibrary": false,
+    "isExplicit": false,
+    "listenAgainFeedbackTokens": {
+      "pin": "AB9zfpJAuvyXuBnnridr-r78zDE4Rn_aIiZxDAbJIxOAw1Blc9sNKVBsQS9yYbyKz4jXx4yMstLuMnqDInGeK2uXlq_Nsz9K8SWpjiR3zzv6J1-k-LIdej4",
+      "unpin": "AB9zfpLvmQofVfxNGKL36oIV0bkjv7mAEOEBlPMyVB87Okx9Xo0J4k3o75PWAieqrBA1TjTPw_KQ4IwUuy6Xe4HLJ7XCZGYFJLeaPulH46GZXzYfeqcnVMk"
+    },
+    "pinnedToListenAgain": false,
+    "resultType": "song",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/S1yegPWE53r8Zqoq9B4fAgNDGqiOwfTcOtlLRafkH_2FPTDIy2VMLvbvFaTnjsyVGUAqyelCeNAWg0Y=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/S1yegPWE53r8Zqoq9B4fAgNDGqiOwfTcOtlLRafkH_2FPTDIy2VMLvbvFaTnjsyVGUAqyelCeNAWg0Y=w120-h120-l90-rj",
+        "width": 120
+      }
+    ],
+    "title": "Wonderwall (Unplugged)",
+    "videoId": "IZfoeblmJzc",
+    "videoType": "MUSIC_VIDEO_TYPE_ATV",
+    "views": "1M",
+    "year": null
+  },
+  {
+    "artists": [
+      {
+        "id": "UCwTRjvjVge51X-ILJ4i22ew",
+        "name": "Sing King"
+      }
+    ],
+    "category": null,
+    "duration": null,
+    "resultType": "video",
+    "thumbnails": [
+      {
+        "height": 225,
+        "url": "https://i.ytimg.com/vi/R_EXyGWI9rU/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3nYo8fPBfHq4j-9LRfwBnylxD0sug",
+        "width": 400
+      }
+    ],
+    "title": "Oasis - Wonderwall (Karaoke Version)",
+    "videoId": "R_EXyGWI9rU",
+    "videoType": "MUSIC_VIDEO_TYPE_OMV",
+    "views": "13M",
+    "year": null
+  },
+  {
+    "category": null,
+    "date": "Oct 30, 2025",
+    "live": false,
+    "podcast": {
+      "id": "MPSPPLrBP7eEjApfP1qyhTTmShfLHCxDdekXYg",
+      "name": "RDS Music For You"
+    },
+    "resultType": "episode",
+    "thumbnails": [
+      {
+        "height": 270,
+        "url": "https://i.ytimg.com/vi/McDZiKAhHbo/hqdefault.jpg?sqp=-oaymwEWCOADEI4CIAQqCggAEOADGC0guwJIWg&rs=AMzJL3kAWgmdYFpIjtSvYjYbO5aLrNPmfw",
+        "width": 480
+      }
+    ],
+    "title": "Oasis' \"Wonderwall\" turns 30: Fun facts about the generational anthem | RDS Music For You",
+    "videoId": "McDZiKAhHbo",
+    "videoType": "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
+  },
+  {
+    "category": null,
+    "date": "Oct 30, 2025",
+    "live": false,
+    "podcast": {
+      "id": "MPSPPLK4IVkm259BYyC7jO2MAGM_idlFCZT5pU",
+      "name": "7NEWS Just In 2026"
+    },
+    "resultType": "episode",
+    "thumbnails": [
+      {
+        "height": 270,
+        "url": "https://i.ytimg.com/vi/UNjeRHbW34Y/hqdefault.jpg?sqp=-oaymwEWCOADEI4CIAQqCggAEOADGC0guwJIWg&rs=AMzJL3k_aWd-9nE-yIEhWqr0rAVR_JpJ2A",
+        "width": 480
+      }
+    ],
+    "title": "Oasis reunite for sold-out Melbourne show | 7NEWS",
+    "videoId": "UNjeRHbW34Y",
+    "videoType": "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
+  },
+  {
+    "category": null,
+    "date": "Sep 21, 2023",
+    "live": false,
+    "podcast": {
+      "id": "MPSPPLVvGpRLjONFqLvFeM4h31P86rPJyK7_Xm",
+      "name": "Musicandlife.km"
+    },
+    "resultType": "episode",
+    "thumbnails": [
+      {
+        "height": 270,
+        "url": "https://i.ytimg.com/vi/7kr_qKJAnM8/hqdefault.jpg?sqp=-oaymwEWCOADEI4CIAQqCggAEOADGC0guwJIWg&rs=AMzJL3k3XtfnTtaHKzXjya9nv54Zx2xD5Q",
+        "width": 480
+      }
+    ],
+    "title": "LIAM GALLAGHER Born on Sep 21 I 🍾#Oasis ✨ #Don'tLookBackinAnger 🎶#NoelGallagher  #Wonderwall 👍🎶",
+    "videoId": "7kr_qKJAnM8",
+    "videoType": "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"
+  },
+  {
+    "artists": [
+      {
+        "id": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis"
+      }
+    ],
+    "browseId": "MPREb_a4ykLfcnJZV",
+    "category": null,
+    "duration": null,
+    "isExplicit": false,
+    "playlistId": "OLAK5uy_ljsnp3u8TsbfLo7UeXbTKdkC0SncmdTTE",
+    "resultType": "album",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/3pQ7TzzcvXOsYTaBAU8RTjpmIdcClGDk6fJ_BwB_L_AAytas7dcz6wVuMva5oDgrtVafbDvHTLzzUqHZ=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/3pQ7TzzcvXOsYTaBAU8RTjpmIdcClGDk6fJ_BwB_L_AAytas7dcz6wVuMva5oDgrtVafbDvHTLzzUqHZ=w120-h120-l90-rj",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://lh3.googleusercontent.com/3pQ7TzzcvXOsYTaBAU8RTjpmIdcClGDk6fJ_BwB_L_AAytas7dcz6wVuMva5oDgrtVafbDvHTLzzUqHZ=w226-h226-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://lh3.googleusercontent.com/3pQ7TzzcvXOsYTaBAU8RTjpmIdcClGDk6fJ_BwB_L_AAytas7dcz6wVuMva5oDgrtVafbDvHTLzzUqHZ=w544-h544-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "(What's The Story) Morning Glory?",
+    "type": "Album",
+    "year": "1995"
+  },
+  {
+    "author": "Fin Hopkins",
+    "browseId": "VLPLljj8nUVxjpEbjIl7iYWo0t3i4H5jYhe4",
+    "category": null,
+    "itemCount": 542,
+    "resultType": "playlist",
+    "thumbnails": [
+      {
+        "height": 192,
+        "url": "https://yt3.googleusercontent.com/RZtJYd4gzDGUnFyQuvFknH99XC4inqyMN4Pj9Ce160yrfraGPTTXj4aDuju1FUOL3fuX_LH6Qg=s192",
+        "width": 192
+      },
+      {
+        "height": 576,
+        "url": "https://yt3.googleusercontent.com/RZtJYd4gzDGUnFyQuvFknH99XC4inqyMN4Pj9Ce160yrfraGPTTXj4aDuju1FUOL3fuX_LH6Qg=s576",
+        "width": 576
+      },
+      {
+        "height": 1200,
+        "url": "https://yt3.googleusercontent.com/RZtJYd4gzDGUnFyQuvFknH99XC4inqyMN4Pj9Ce160yrfraGPTTXj4aDuju1FUOL3fuX_LH6Qg=s1200",
+        "width": 1200
+      }
+    ],
+    "title": "Oasis-wonderwall"
+  },
+  {
+    "author": "Evan Karvois",
+    "browseId": "VLPLygAibH0K47okpZ0LvH5jDA7FcQPA9-by",
+    "category": null,
+    "itemCount": "82K",
+    "resultType": "playlist",
+    "thumbnails": [
+      {
+        "height": 192,
+        "url": "https://yt3.googleusercontent.com/a956GUl_m5i5D5I5sej8YexIZrd22NT6Nn2eb0uTo22qC86jY1cCW7q-Mvwmfq-9pf3L-dBjqOE=s192",
+        "width": 192
+      },
+      {
+        "height": 576,
+        "url": "https://yt3.googleusercontent.com/a956GUl_m5i5D5I5sej8YexIZrd22NT6Nn2eb0uTo22qC86jY1cCW7q-Mvwmfq-9pf3L-dBjqOE=s576",
+        "width": 576
+      },
+      {
+        "height": 1200,
+        "url": "https://yt3.googleusercontent.com/a956GUl_m5i5D5I5sej8YexIZrd22NT6Nn2eb0uTo22qC86jY1cCW7q-Mvwmfq-9pf3L-dBjqOE=s1200",
+        "width": 1200
+      }
+    ],
+    "title": "Wonderwall Playlist"
+  },
+  {
+    "author": "Mihail Gerginov",
+    "browseId": "VLPLRAYTjp4wR0RwacFAnHJo2QnhPGqp3xCs",
+    "category": null,
+    "itemCount": "5.5K",
+    "resultType": "playlist",
+    "thumbnails": [
+      {
+        "height": 192,
+        "url": "https://yt3.ggpht.com/Y68XGHFlk4qXnl8ts2cXS4pBVc43_-t-m4sjAyXWUu_YEZLB5x5g7XFAYiVi_KwsnTSa0Wfhsbnv=s192",
+        "width": 192
+      },
+      {
+        "height": 576,
+        "url": "https://yt3.ggpht.com/Y68XGHFlk4qXnl8ts2cXS4pBVc43_-t-m4sjAyXWUu_YEZLB5x5g7XFAYiVi_KwsnTSa0Wfhsbnv=s576",
+        "width": 576
+      },
+      {
+        "height": 1200,
+        "url": "https://yt3.ggpht.com/Y68XGHFlk4qXnl8ts2cXS4pBVc43_-t-m4sjAyXWUu_YEZLB5x5g7XFAYiVi_KwsnTSa0Wfhsbnv=s1200",
+        "width": 1200
+      }
+    ],
+    "title": "Mix - Oasis - Wonderwall"
+  },
+  {
+    "artists": [
+      {
+        "id": "UCwK2Grm574W1u-sBzLikldQ",
+        "name": "Liam Gallagher"
+      }
+    ],
+    "browseId": "MPREb_3OmRexnMhJD",
+    "category": null,
+    "duration": null,
+    "isExplicit": true,
+    "playlistId": "OLAK5uy_ldqt1m8c9q0jjZUcS7ddJeE6HOQtfXjpc",
+    "resultType": "album",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/LCghxy_FOD-J6crLYfJWeIw6llU3yKxA_vnKeeNjB6tNr2pVUQVjgU6rtygycKExmZYWBPVytm7qt1Io=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/LCghxy_FOD-J6crLYfJWeIw6llU3yKxA_vnKeeNjB6tNr2pVUQVjgU6rtygycKExmZYWBPVytm7qt1Io=w120-h120-l90-rj",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://lh3.googleusercontent.com/LCghxy_FOD-J6crLYfJWeIw6llU3yKxA_vnKeeNjB6tNr2pVUQVjgU6rtygycKExmZYWBPVytm7qt1Io=w226-h226-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://lh3.googleusercontent.com/LCghxy_FOD-J6crLYfJWeIw6llU3yKxA_vnKeeNjB6tNr2pVUQVjgU6rtygycKExmZYWBPVytm7qt1Io=w544-h544-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "MTV Unplugged (Live At Hull City Hall)",
+    "type": "Album",
+    "year": "2020"
+  },
+  {
+    "author": "YouTube Music",
+    "browseId": "VLRDCLAK5uy_mWTdoSEwzAScsxFgMV-8jIP8Xn2jM7ZLM",
+    "category": null,
+    "itemCount": 23,
+    "resultType": "playlist",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/BGBqi4Pg8HlJFEf8yBJSe4dTZ71fwAistVm_5twPvxqb-5kXTTBIrhRo_ZFQcPy7w1p5SrT0oYWoJEI=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/BGBqi4Pg8HlJFEf8yBJSe4dTZ71fwAistVm_5twPvxqb-5kXTTBIrhRo_ZFQcPy7w1p5SrT0oYWoJEI=w120-h120-l90-rj",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://lh3.googleusercontent.com/BGBqi4Pg8HlJFEf8yBJSe4dTZ71fwAistVm_5twPvxqb-5kXTTBIrhRo_ZFQcPy7w1p5SrT0oYWoJEI=w226-h226-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://lh3.googleusercontent.com/BGBqi4Pg8HlJFEf8yBJSe4dTZ71fwAistVm_5twPvxqb-5kXTTBIrhRo_ZFQcPy7w1p5SrT0oYWoJEI=w544-h544-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "Oasis 2025 Setlist"
+  },
+  {
+    "artist": "JuanMa",
+    "browseId": "UCAirnJFlZ-CxXEtmk4w5e7g",
+    "category": null,
+    "radioId": "RDEMPcqntY0XY3dsVPlicFdEvg",
+    "resultType": "artist",
+    "shuffleId": "RDAOPcqntY0XY3dsVPlicFdEvg",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://lh3.googleusercontent.com/LCuvgG8134X5XMfu6RGUF-gdfshAYk8qHGCAfr1mzyerVc9zLhtli7ncSMQRPpK2GTolGI-WIpG03hc=w60-h60-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://lh3.googleusercontent.com/LCuvgG8134X5XMfu6RGUF-gdfshAYk8qHGCAfr1mzyerVc9zLhtli7ncSMQRPpK2GTolGI-WIpG03hc=w120-h120-l90-rj",
+        "width": 120
+      }
+    ]
+  },
+  {
+    "artist": "Jonathan James",
+    "browseId": "UCWu_dkW0Hac5t0updCI_yFw",
+    "category": null,
+    "resultType": "artist",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://yt3.googleusercontent.com/ytc/AIdro_mmThvvyGy2HiBQW1jW-x3TxuNLMg4xza8sv0GhRqRinQ=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://yt3.googleusercontent.com/ytc/AIdro_mmThvvyGy2HiBQW1jW-x3TxuNLMg4xza8sv0GhRqRinQ=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+        "width": 120
+      }
+    ]
+  },
+  {
+    "artist": "Greg Wong",
+    "browseId": "UC9cCBcbpdmZutA3wad6dmmg",
+    "category": null,
+    "resultType": "artist",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://yt3.googleusercontent.com/ytc/AIdro_nSNE-18bZbcaJCbZnvFyyTskPHtM616TdTEll1xzE1PpXD=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://yt3.googleusercontent.com/ytc/AIdro_nSNE-18bZbcaJCbZnvFyyTskPHtM616TdTEll1xzE1PpXD=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+        "width": 120
+      }
+    ]
+  },
+  {
+    "artist": "Bruno Stuani",
+    "browseId": "UCweQOE2vQi0tr165gXNKD2g",
+    "category": null,
+    "resultType": "artist",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://yt3.googleusercontent.com/ytc/AIdro_ldOX27ijFzavU9ayXDGJj2F4npncOlZWBY6ZrUAKfqOJvT=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://yt3.googleusercontent.com/ytc/AIdro_ldOX27ijFzavU9ayXDGJj2F4npncOlZWBY6ZrUAKfqOJvT=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+        "width": 120
+      }
+    ]
+  },
+  {
+    "browseId": "MPSPPLNTnNweL2nFENmiMl5LSWzJHCrPc3-QM_",
+    "category": null,
+    "resultType": "podcast",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://i.ytimg.com/pl_c/PLNTnNweL2nFENmiMl5LSWzJHCrPc3-QM_/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEICDwQPCAASFqi85f_AwYI9__qswY&rs=AMzJL3m1izUfK5LSMKWU4x1aZl2drKDk3g",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://i.ytimg.com/pl_c/PLNTnNweL2nFENmiMl5LSWzJHCrPc3-QM_/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEICHgQeCAASFqi85f_AwYI9__qswY&rs=AMzJL3kXQXC0akJbyITj2KCsKw1mZFKz0w",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://i.ytimg.com/pl_c/PLNTnNweL2nFENmiMl5LSWzJHCrPc3-QM_/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEKCOIBEOIBIABIWqLzl_8DBgj3_-qzBg&rs=AMzJL3kRpcerxNVXC6IJPpQV0DyTWRR3_A",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://i.ytimg.com/pl_c/PLNTnNweL2nFENmiMl5LSWzJHCrPc3-QM_/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEKCKAEEKAEIABIWqLzl_8DBgj3_-qzBg&rs=AMzJL3kA9GU4tqaqV87iO7ZO4SsA-67mYQ",
+        "width": 544
+      }
+    ],
+    "title": "Encore: The Stories Behind The Songs You Love"
+  },
+  {
+    "browseId": "MPSPPLrBP7eEjApfP1qyhTTmShfLHCxDdekXYg",
+    "category": null,
+    "resultType": "podcast",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://i.ytimg.com/pl_c/PLrBP7eEjApfP1qyhTTmShfLHCxDdekXYg/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEICDwQPCAASFqi85f_AwYI89TXpwY&rs=AMzJL3mJPugpnihNa715jJxmf34OsjD_XA",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://i.ytimg.com/pl_c/PLrBP7eEjApfP1qyhTTmShfLHCxDdekXYg/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEICHgQeCAASFqi85f_AwYI89TXpwY&rs=AMzJL3lm83YuDDmcOh7q2JUwTMvyiH6fMQ",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://i.ytimg.com/pl_c/PLrBP7eEjApfP1qyhTTmShfLHCxDdekXYg/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEKCOIBEOIBIABIWqLzl_8DBgjz1NenBg&rs=AMzJL3kKkgvcqM9mGPjF7L1dhtoLHfCtfA",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://i.ytimg.com/pl_c/PLrBP7eEjApfP1qyhTTmShfLHCxDdekXYg/studio_square_thumbnail.jpg?sqp=CKOJlswG-oaymwEKCKAEEKAEIABIWqLzl_8DBgjz1NenBg&rs=AMzJL3najVbhCPOYWiYMO5e6L2aF4z6t7A",
+        "width": 544
+      }
+    ],
+    "title": "RDS Music For You"
+  },
+  {
+    "browseId": "MPSPPLEvhOpHkuOd6Jxb5Qda_FiNgV8uOxOG8S",
+    "category": null,
+    "resultType": "podcast",
+    "thumbnails": [
+      {
+        "height": 60,
+        "url": "https://yt3.googleusercontent.com/8kW4_ZpHgnki0_Ub2KW-D6dZrqX9Y9K0549WiS81wu4h4Ayv3cIQOhpX9jDAB5tJpLtDIOAWMPw=w60-c-h60-k-c0x00ffffff-no-l90-rj",
+        "width": 60
+      },
+      {
+        "height": 120,
+        "url": "https://yt3.googleusercontent.com/8kW4_ZpHgnki0_Ub2KW-D6dZrqX9Y9K0549WiS81wu4h4Ayv3cIQOhpX9jDAB5tJpLtDIOAWMPw=w120-c-h120-k-c0x00ffffff-no-l90-rj",
+        "width": 120
+      },
+      {
+        "height": 226,
+        "url": "https://yt3.googleusercontent.com/8kW4_ZpHgnki0_Ub2KW-D6dZrqX9Y9K0549WiS81wu4h4Ayv3cIQOhpX9jDAB5tJpLtDIOAWMPw=w226-c-h226-k-c0x00ffffff-no-l90-rj",
+        "width": 226
+      },
+      {
+        "height": 544,
+        "url": "https://yt3.googleusercontent.com/8kW4_ZpHgnki0_Ub2KW-D6dZrqX9Y9K0549WiS81wu4h4Ayv3cIQOhpX9jDAB5tJpLtDIOAWMPw=w544-c-h544-k-c0x00ffffff-no-l90-rj",
+        "width": 544
+      }
+    ],
+    "title": "100 головних пісень"
+  }
+]

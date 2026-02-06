@@ -415,7 +415,7 @@ fn generate_call_stub_methods(endpoints: &[&EndpointMeta]) -> Vec<proc_macro2::T
     endpoints
         .iter()
         .map(|info| {
-            let method_ident = Ident::new(&format!("call_{}", info.call_name), Span::call_site());
+            let method_ident = Ident::new(&format!("{}", info.call_name), Span::call_site());
             let module = Ident::new(&info.module_name, Span::call_site());
             let request_type = Ident::new(&format!("{}Request", info.type_name), Span::call_site());
             let endpoint_type =
@@ -439,7 +439,7 @@ fn generate_call_endpoint_dispatch(endpoints: &[&EndpointMeta]) -> Vec<proc_macr
         .iter()
         .map(|info| {
             let variant = Ident::new(&info.type_name, Span::call_site());
-            let method_ident = Ident::new(&format!("call_{}", info.call_name), Span::call_site());
+            let method_ident = Ident::new(&format!("{}", info.call_name), Span::call_site());
             let module = Ident::new(&info.module_name, Span::call_site());
             let request_type = Ident::new(&format!("{}Request", info.type_name), Span::call_site());
 
@@ -486,7 +486,7 @@ fn generate_endpoint_rs(out_dir: &Path, endpoints: &[&EndpointMeta]) {
         /// Trait for defining API endpoints with request/response types
         pub trait Endpoint {
             type Request: Serialize + DeserializeOwned;
-            type Response: DeserializeOwned;
+            type Response: Serialize + DeserializeOwned;
             const FUNCTION_NAME: &'static str;
         }
     };

@@ -1,0 +1,63 @@
+{
+  "actions": [
+    {
+      "clickTrackingParams": "CAAQ2oYDIhMIze_NsZnEkgMV4lidCR1amjiuygEE_uE7kg==",
+      "updateSubscribeButtonAction": {
+        "channelId": "UCUDVBtnOQi4c7E8jebpjc9Q",
+        "subscribed": false
+      }
+    }
+  ],
+  "responseContext": {
+    "consistencyTokenJar": {
+      "encryptedTokenJarContents": "AAsGu9klsFTJFeirphfC_HiGUf5ev5EDjr8TeiBrdhzRfwXizJp7081mf7tk79IaENmGrEml7-IgO7HGCdcKGYtTlIyUS7-yn0e8RBpkJzG4LjcTSP0yM_kdMOg",
+      "expirationSeconds": "600"
+    },
+    "serviceTrackingParams": [
+      {
+        "params": [
+          {
+            "key": "c",
+            "value": "WEB_REMIX"
+          },
+          {
+            "key": "cver",
+            "value": "1.20260206.01.00"
+          },
+          {
+            "key": "yt_li",
+            "value": "1"
+          },
+          {
+            "key": "Unsubscribe_rid",
+            "value": "0x37571806bb277999"
+          }
+        ],
+        "service": "CSI"
+      },
+      {
+        "params": [
+          {
+            "key": "logged_in",
+            "value": "1"
+          }
+        ],
+        "service": "GFEEDBACK"
+      },
+      {
+        "params": [
+          {
+            "key": "client.version",
+            "value": "1.20000101"
+          },
+          {
+            "key": "client.name",
+            "value": "WEB_REMIX"
+          }
+        ],
+        "service": "ECATCHER"
+      }
+    ]
+  },
+  "trackingParams": "CAAQ2oYDIhMIze_NsZnEkgMV4lidCR1amjiu"
+}

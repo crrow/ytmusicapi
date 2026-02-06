@@ -1,0 +1,151 @@
+{
+  "microformat": {
+    "microformatDataRenderer": {
+      "androidPackage": "com.google.android.apps.youtube.music",
+      "appName": "YouTube Music",
+      "category": "Music",
+      "description": "Provided to YouTube by Ignition Wonderwall · Oasis (What's The Story) Morning Glory? (Remastered) ℗ 2014 Big Brother Recordings Ltd ℗ 2014 Big Brother Rec...",
+      "familySafe": false,
+      "iosAppArguments": "https://music.youtube.com/watch?v=ZrOKjDZOtkA",
+      "iosAppStoreId": "1017492454",
+      "linkAlternates": [
+        {
+          "hrefUrl": "android-app://com.google.android.youtube/http/youtube.com/watch?v=ZrOKjDZOtkA"
+        },
+        {
+          "hrefUrl": "ios-app://544007664/http/youtube.com/watch?v=ZrOKjDZOtkA"
+        },
+        {
+          "alternateType": "application/json+oembed",
+          "hrefUrl": "https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fmusic.youtube.com%2Fwatch%3Fv%3DZrOKjDZOtkA",
+          "title": "Wonderwall (Remastered)"
+        },
+        {
+          "alternateType": "text/xml+oembed",
+          "hrefUrl": "https://www.youtube.com/oembed?format=xml&url=https%3A%2F%2Fmusic.youtube.com%2Fwatch%3Fv%3DZrOKjDZOtkA",
+          "title": "Wonderwall (Remastered)"
+        }
+      ],
+      "noindex": false,
+      "ogType": "video.other",
+      "pageOwnerDetails": {
+        "externalChannelId": "UCmMUZbaYdNH0bEd1PAlAqsA",
+        "name": "Oasis - Topic",
+        "youtubeProfileUrl": "http://www.youtube.com/channel/UCmMUZbaYdNH0bEd1PAlAqsA"
+      },
+      "paid": false,
+      "publishDate": "2017-01-25T16:22:45-08:00",
+      "schemaDotOrgType": "http://schema.org/VideoObject",
+      "siteName": "YouTube Music",
+      "tags": [
+        "Oasis",
+        "(What's",
+        "The",
+        "Story)",
+        "Morning",
+        "Glory?",
+        "(Remastered)",
+        "Wonderwall"
+      ],
+      "thumbnail": {
+        "thumbnails": [
+          {
+            "height": 720,
+            "url": "https://i.ytimg.com/vi/ZrOKjDZOtkA/maxresdefault.jpg",
+            "width": 1280
+          }
+        ]
+      },
+      "title": "Wonderwall (Remastered) - YouTube Music",
+      "twitterCardType": "summary",
+      "twitterSiteHandle": "@YouTubeMusic",
+      "unlisted": false,
+      "uploadDate": "2017-01-25T16:22:45-08:00",
+      "urlApplinksAndroid": "vnd.youtube.music://music.youtube.com/watch?v=ZrOKjDZOtkA&feature=applinks",
+      "urlApplinksIos": "vnd.youtube.music://music.youtube.com/watch?v=ZrOKjDZOtkA&feature=applinks",
+      "urlCanonical": "https://music.youtube.com/watch?v=ZrOKjDZOtkA",
+      "urlTwitterAndroid": "vnd.youtube.music://music.youtube.com/watch?v=ZrOKjDZOtkA&feature=twitter-deep-link",
+      "urlTwitterIos": "vnd.youtube.music://music.youtube.com/watch?v=ZrOKjDZOtkA&feature=twitter-deep-link",
+      "videoDetails": {
+        "durationIso8601": "PT4M19S",
+        "durationSeconds": "259",
+        "externalVideoId": "ZrOKjDZOtkA"
+      },
+      "viewCount": "52496744"
+    }
+  },
+  "playabilityStatus": {
+    "contextParams": "Q0FFU0FnZ0I=",
+    "errorScreen": {
+      "playerErrorMessageRenderer": {
+        "icon": {
+          "iconType": "ERROR_OUTLINE"
+        },
+        "reason": {
+          "runs": [
+            {
+              "text": "Video unavailable"
+            }
+          ]
+        },
+        "subreason": {
+          "runs": [
+            {
+              "text": "This video is not available"
+            }
+          ]
+        },
+        "thumbnail": {
+          "thumbnails": [
+            {
+              "height": 100,
+              "url": "//s.ytimg.com/yts/img/meh7-vflGevej7.png",
+              "width": 140
+            }
+          ]
+        }
+      }
+    },
+    "reason": "Video unavailable",
+    "status": "UNPLAYABLE"
+  },
+  "videoDetails": {
+    "allowRatings": true,
+    "author": "Oasis",
+    "channelId": "UCmMUZbaYdNH0bEd1PAlAqsA",
+    "isCrawlable": true,
+    "isLiveContent": false,
+    "isOwnerViewing": false,
+    "isPrivate": false,
+    "isUnpluggedCorpus": false,
+    "lengthSeconds": "259",
+    "musicVideoType": "MUSIC_VIDEO_TYPE_ATV",
+    "thumbnail": {
+      "thumbnails": [
+        {
+          "height": 60,
+          "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w60-h60-l90-rj",
+          "width": 60
+        },
+        {
+          "height": 120,
+          "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w120-h120-l90-rj",
+          "width": 120
+        },
+        {
+          "height": 226,
+          "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w226-h226-l90-rj",
+          "width": 226
+        },
+        {
+          "height": 544,
+          "url": "https://lh3.googleusercontent.com/FoVQFdW6zBi3sNA_yZJSV3VTWmi0belhhFzleuEbn27utkirstj1woXHfWmWqkNyHla37ZFbk_F6jvVV=w544-h544-l90-rj",
+          "width": 544
+        }
+      ]
+    },
+    "title": "Wonderwall",
+    "videoId": "ZrOKjDZOtkA",
+    "viewCount": "52496744"
+  }
+}

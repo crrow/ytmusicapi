@@ -1,0 +1,54 @@
+{
+  "feedbackResponses": [
+    {
+      "isProcessed": true
+    }
+  ],
+  "responseContext": {
+    "serviceTrackingParams": [
+      {
+        "params": [
+          {
+            "key": "HandleHistoryFeedback_rid",
+            "value": "0x8878e42d5840b3a8"
+          },
+          {
+            "key": "c",
+            "value": "WEB_REMIX"
+          },
+          {
+            "key": "cver",
+            "value": "1.20260206.01.00"
+          },
+          {
+            "key": "yt_li",
+            "value": "1"
+          }
+        ],
+        "service": "CSI"
+      },
+      {
+        "params": [
+          {
+            "key": "logged_in",
+            "value": "1"
+          }
+        ],
+        "service": "GFEEDBACK"
+      },
+      {
+        "params": [
+          {
+            "key": "client.name",
+            "value": "WEB_REMIX"
+          },
+          {
+            "key": "client.version",
+            "value": "1.20000101"
+          }
+        ],
+        "service": "ECATCHER"
+      }
+    ]
+  }
+}

@@ -45,13 +45,13 @@ pub struct Content {
     pub video_id:          Option<String>,
     pub views:             Option<String>,
     pub description:       Option<String>,
+    pub author:            Option<Vec<Artist>>,
+    pub count:             Option<String>,
     pub audio_playlist_id: Option<String>,
     pub browse_id:         Option<String>,
     pub is_explicit:       Option<bool>,
     #[serde(rename = "type")]
     pub content_type:      Option<String>,
-    pub author:            Option<Vec<Artist>>,
-    pub count:             Option<String>,
 }
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Artist {

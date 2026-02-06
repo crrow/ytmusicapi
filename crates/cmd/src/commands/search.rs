@@ -109,7 +109,7 @@ impl SearchCommand {
                     .with_context(|| "Invalid search parameters")?;
 
                 client
-                    .call_search(request)
+                    .search(request)
                     .with_context(|| "Failed to call 'search'")
             }
             Some(SearchFilterArg::Songs) => {
@@ -126,7 +126,7 @@ impl SearchCommand {
                     .with_context(|| "Invalid search parameters")?;
 
                 client
-                    .call_search_songs(request)
+                    .search_songs(request)
                     .with_context(|| "Failed to call 'search'")
             }
             Some(other) => {

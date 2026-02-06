@@ -1,0 +1,90 @@
+{
+  "author": {
+    "id": "UCSHZKyawb77ixDdsGog4iWA",
+    "name": "Lex Fridman"
+  },
+  "description": "Some lectures on deep learning, deep reinforcement learning, autonomous vehicles, and artificial intelligence. https://deeplearning.mit.edu",
+  "duration": "2 hours, 35 minutes",
+  "duration_seconds": 9347,
+  "id": null,
+  "owned": false,
+  "privacy": "PUBLIC",
+  "related": [],
+  "thumbnails": [
+    {
+      "height": 225,
+      "url": "https://i.ytimg.com/vi/0VH1Lim8gL8/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3kaANKwmZEEGnzLzc9RExTgEYpJWw",
+      "width": 400
+    },
+    {
+      "height": 450,
+      "url": "https://i.ytimg.com/vi/0VH1Lim8gL8/hq720.jpg?sqp=-oaymwEXCKAGEMIDIAQqCwjVARCqCBh4INgESFo&rs=AMzJL3mOwnDquSrRUfpZJ2HlhJODVwW1pQ",
+      "width": 800
+    },
+    {
+      "height": 480,
+      "url": "https://i.ytimg.com/vi/0VH1Lim8gL8/hq720.jpg?sqp=-oaymwEXCNUGEOADIAQqCwjVARCqCBh4INgESFo&rs=AMzJL3kFLoFuugxPoLDEYfkLvAQ0FVYWQg",
+      "width": 853
+    }
+  ],
+  "title": "Select Lectures",
+  "trackCount": 2,
+  "tracks": [
+    {
+      "album": null,
+      "artists": [
+        {
+          "id": null,
+          "name": "Lex Fridman"
+        }
+      ],
+      "duration": "1:27:41",
+      "duration_seconds": 5261,
+      "inLibrary": null,
+      "isAvailable": false,
+      "isExplicit": false,
+      "likeStatus": null,
+      "pinnedToListenAgain": null,
+      "thumbnails": [
+        {
+          "height": 225,
+          "url": "https://i.ytimg.com/vi/0VH1Lim8gL8/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3kaANKwmZEEGnzLzc9RExTgEYpJWw",
+          "width": 400
+        }
+      ],
+      "title": "Deep Learning State of the Art (2020)",
+      "videoId": null,
+      "videoType": null,
+      "views": null
+    },
+    {
+      "album": null,
+      "artists": [
+        {
+          "id": null,
+          "name": "Lex Fridman"
+        }
+      ],
+      "duration": "1:08:06",
+      "duration_seconds": 4086,
+      "inLibrary": null,
+      "isAvailable": false,
+      "isExplicit": false,
+      "likeStatus": null,
+      "pinnedToListenAgain": null,
+      "thumbnails": [
+        {
+          "height": 225,
+          "url": "https://i.ytimg.com/vi/O5xeyoRL95U/sddefault.jpg?sqp=-oaymwEWCJADEOEBIAQqCghqEJQEGHgg6AJIWg&rs=AMzJL3n1SKIzlJWzJm-d7ewWKcDgZ-UYIQ",
+          "width": 400
+        }
+      ],
+      "title": "Deep Learning Basics: Introduction and Overview",
+      "videoId": null,
+      "videoType": null,
+      "views": null
+    }
+  ],
+  "views": 856,
+  "year": "2023"
+}

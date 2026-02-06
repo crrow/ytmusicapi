@@ -1,0 +1,92 @@
+{
+  "actions": [
+    {
+      "addToToastAction": {
+        "item": {
+          "notificationActionRenderer": {
+            "actionButton": {
+              "buttonRenderer": {
+                "isDisabled": false,
+                "navigationEndpoint": {
+                  "browseEndpoint": {
+                    "browseId": "VLLM"
+                  },
+                  "clickTrackingParams": "CAEQ8FsiEwjSlu6tmcSSAxUQdZ0JHQVzJlfKAQT-4TuS"
+                },
+                "style": "STYLE_DEFAULT",
+                "text": {
+                  "runs": [
+                    {
+                      "text": "Liked Music"
+                    }
+                  ]
+                },
+                "trackingParams": "CAEQ8FsiEwjSlu6tmcSSAxUQdZ0JHQVzJlc="
+              }
+            },
+            "responseText": {
+              "runs": [
+                {
+                  "text": "Saved to liked music"
+                }
+              ]
+            },
+            "trackingParams": "CAAQuWoiEwjSlu6tmcSSAxUQdZ0JHQVzJlc="
+          }
+        }
+      },
+      "clickTrackingParams": "IhMI0pburZnEkgMVEHWdCR0FcyZXygEE_uE7kg=="
+    }
+  ],
+  "responseContext": {
+    "consistencyTokenJar": {
+      "encryptedTokenJarContents": "AAsGu9mjHabTC5QIEyfDPfWDSGAdTvg-MhA6tLr1Y3ed6Gt8p3thcweRN5Wn-fcCqhemLZZiOjvc-2-2wa0DHTLvDx0DB9AqHyyfXx0FVSxvOYPMaWziISpH5u8",
+      "expirationSeconds": "600"
+    },
+    "serviceTrackingParams": [
+      {
+        "params": [
+          {
+            "key": "c",
+            "value": "WEB_REMIX"
+          },
+          {
+            "key": "cver",
+            "value": "1.20260206.01.00"
+          },
+          {
+            "key": "yt_li",
+            "value": "1"
+          },
+          {
+            "key": "Like_rid",
+            "value": "0x513a8396a7ef5d73"
+          }
+        ],
+        "service": "CSI"
+      },
+      {
+        "params": [
+          {
+            "key": "logged_in",
+            "value": "1"
+          }
+        ],
+        "service": "GFEEDBACK"
+      },
+      {
+        "params": [
+          {
+            "key": "client.version",
+            "value": "1.20000101"
+          },
+          {
+            "key": "client.name",
+            "value": "WEB_REMIX"
+          }
+        ],
+        "service": "ECATCHER"
+      }
+    ]
+  }
+}

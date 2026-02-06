@@ -1,0 +1,114 @@
+{
+  "actions": [
+    {
+      "addToToastAction": {
+        "item": {
+          "notificationTextRenderer": {
+            "successResponseText": {
+              "runs": [
+                {
+                  "text": "Subscribed to "
+                },
+                {
+                  "text": "Oasis"
+                }
+              ]
+            },
+            "trackingParams": "CAEQyscDIhMIssDUsJnEkgMV_lGdCR3zKSO2"
+          }
+        }
+      },
+      "clickTrackingParams": "CAAQ2YYDIhMIssDUsJnEkgMV_lGdCR3zKSO2ygEE_uE7kg=="
+    },
+    {
+      "clickTrackingParams": "CAAQ2YYDIhMIssDUsJnEkgMV_lGdCR3zKSO2ygEE_uE7kg==",
+      "runAttestationCommand": {
+        "engagementType": "ENGAGEMENT_TYPE_SUBSCRIBE",
+        "ids": [
+          {
+            "externalChannelId": "UCUDVBtnOQi4c7E8jebpjc9Q"
+          }
+        ]
+      }
+    },
+    {
+      "clickTrackingParams": "CAAQ2YYDIhMIssDUsJnEkgMV_lGdCR3zKSO2ygEE_uE7kg==",
+      "updateSubscribeButtonAction": {
+        "channelId": "UCUDVBtnOQi4c7E8jebpjc9Q",
+        "subscribed": true
+      }
+    }
+  ],
+  "frameworkUpdates": {
+    "entityBatchUpdate": {
+      "mutations": [
+        {
+          "entityKey": "EhhVQ1VEVkJ0bk9RaTRjN0U4amVicGpjOVEgjAEoAQ%3D%3D",
+          "payload": {
+            "subscriptionNotificationStateEntity": {
+              "key": "EhhVQ1VEVkJ0bk9RaTRjN0U4amVicGpjOVEgjAEoAQ%3D%3D",
+              "state": "SUBSCRIPTION_NOTIFICATION_STATE_OFF"
+            }
+          },
+          "type": "ENTITY_MUTATION_TYPE_REPLACE"
+        }
+      ],
+      "timestamp": {
+        "nanos": 710277554,
+        "seconds": "1770357973"
+      }
+    }
+  },
+  "responseContext": {
+    "consistencyTokenJar": {
+      "encryptedTokenJarContents": "AAsGu9kamWieu_56n6qXYYnKkoh-egirdNlM8wfv_SvGSLQmef0ER5-bLkCJLYqDS8J48yFX_aDcs3OziVotG5ATzi17f_zHrMAE5FziBkrY_Zms3QfdqIqGc3o",
+      "expirationSeconds": "600"
+    },
+    "serviceTrackingParams": [
+      {
+        "params": [
+          {
+            "key": "c",
+            "value": "WEB_REMIX"
+          },
+          {
+            "key": "cver",
+            "value": "1.20260206.01.00"
+          },
+          {
+            "key": "yt_li",
+            "value": "1"
+          },
+          {
+            "key": "Subscribe_rid",
+            "value": "0x690b0da555a5f384"
+          }
+        ],
+        "service": "CSI"
+      },
+      {
+        "params": [
+          {
+            "key": "logged_in",
+            "value": "1"
+          }
+        ],
+        "service": "GFEEDBACK"
+      },
+      {
+        "params": [
+          {
+            "key": "client.version",
+            "value": "1.20000101"
+          },
+          {
+            "key": "client.name",
+            "value": "WEB_REMIX"
+          }
+        ],
+        "service": "ECATCHER"
+      }
+    ]
+  },
+  "trackingParams": "CAAQ2YYDIhMIssDUsJnEkgMV_lGdCR3zKSO2"
+}
