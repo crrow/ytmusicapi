@@ -116,6 +116,17 @@ fn to_pascal_case(s: &str) -> String {
 }
 
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-env-changed=YTMUSICAPI_ENV");
+
+    if env::var("YTMUSICAPI_ENV").as_deref() != Ok("dev") {
+        println!(
+            "cargo:warning=ytmusicapi-types code generation skipped (set YTMUSICAPI_ENV=dev to \
+             regenerate)"
+        );
+        return;
+    }
+
     let manifest_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let workspace_root = PathBuf::from(&manifest_dir)
         .parent()
@@ -162,9 +173,14 @@ fn main() {
         endpoints.push(meta);
     }
 
+    let quicktype_available = is_quicktype_available();
+    if !quicktype_available {
+        println!("cargo:warning=quicktype not found; using checked-in generated endpoint files");
+    }
+
     // Generate per-endpoint module files
     for meta in &endpoints {
-        generate_endpoint_file(meta, &out_dir);
+        generate_endpoint_file(meta, &out_dir, quicktype_available);
     }
 
     // Generate shared files
@@ -175,7 +191,13 @@ fn main() {
     for json_path in &json_files {
         println!("cargo:rerun-if-changed={}", json_path.display());
     }
-    println!("cargo:rerun-if-changed=build.rs");
+}
+
+fn is_quicktype_available() -> bool {
+    Command::new("quicktype")
+        .arg("--version")
+        .output()
+        .is_ok_and(|output| output.status.success())
 }
 
 fn collect_json_files(dir: &Path, files: &mut Vec<PathBuf>) {
@@ -260,12 +282,12 @@ fn manual_endpoints(
 // Per-endpoint file generation
 // ---------------------------------------------------------------------------
 
-fn generate_endpoint_file(meta: &EndpointMeta, out_dir: &Path) {
+fn generate_endpoint_file(meta: &EndpointMeta, out_dir: &Path, quicktype_available: bool) {
     let endpoint_file = out_dir.join(format!("{}.rs", meta.module_name));
 
     if meta.request_source == RequestSource::Manual {
         if meta.response_source == ResponseSource::AutoFromJson {
-            generate_response_only_file(meta, out_dir);
+            generate_response_only_file(meta, out_dir, quicktype_available);
         }
         println!("Skipping {} (manual request)", meta.module_name);
         return;
@@ -274,6 +296,23 @@ fn generate_endpoint_file(meta: &EndpointMeta, out_dir: &Path) {
     if is_manually_maintained(&endpoint_file) {
         println!("Skipping {} (manually maintained)", meta.module_name);
         return;
+    }
+
+    if !quicktype_available {
+        if endpoint_file.exists() {
+            println!(
+                "Skipping {} (quicktype not available; using checked-in file)",
+                meta.module_name
+            );
+            return;
+        }
+
+        panic!(
+            "quicktype is required to generate {} but is not installed and no checked-in file \
+             exists at {}",
+            meta.module_name,
+            endpoint_file.display()
+        );
     }
 
     let raw_response = run_quicktype(&meta.json_path, &meta.type_name, out_dir);
@@ -423,9 +462,27 @@ fn write_endpoint_file(path: &Path, meta: &EndpointMeta, response_code: &str) {
     writeln!(file, "{response_code}").unwrap();
 }
 
-fn generate_response_only_file(meta: &EndpointMeta, out_dir: &Path) {
+fn generate_response_only_file(meta: &EndpointMeta, out_dir: &Path, quicktype_available: bool) {
     let response_dir = out_dir.join(&meta.module_name);
     let response_file = response_dir.join(format!("{}_gen.rs", meta.module_name));
+
+    if !quicktype_available {
+        if response_file.exists() {
+            println!(
+                "Skipping {}_gen.rs (quicktype not available; using checked-in file)",
+                meta.module_name
+            );
+            return;
+        }
+
+        panic!(
+            "quicktype is required to generate {} but is not installed and no checked-in file \
+             exists at {}",
+            meta.module_name,
+            response_file.display()
+        );
+    }
+
     fs::create_dir_all(&response_dir).unwrap_or_else(|e| {
         panic!(
             "Failed to create response dir {}: {e}",
