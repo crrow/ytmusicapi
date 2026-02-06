@@ -48,8 +48,9 @@ impl CallCommand {
 
         if self.raw {
             // Use call_raw for raw API response
+            let raw_args = Value::Array(args);
             client
-                .call_raw(&fn_name, Value::Array(args))
+                .call_raw(&fn_name, &raw_args)
                 .with_context(|| format!("Failed to call '{fn_name}'"))
         } else {
             let endpoint = resolve_endpoint(&fn_name)?;

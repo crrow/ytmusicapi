@@ -51,6 +51,7 @@ impl YTMusic {
     /// let client = YTMusic::new(cookie)?;
     /// let account = client.call::<AccountInfoEndpoint>("".into())?;
     /// ```
+    #[allow(clippy::needless_pass_by_value)]
     #[instrument("call_endpoint", skip(self, request), fields(endpoint = E::FUNCTION_NAME))]
     pub fn call<E>(&self, request: E::Request) -> Result<E::Response>
     where
@@ -72,7 +73,7 @@ impl YTMusic {
         // 2. Call Python method
         let response = self
             .inner
-            .call_method(E::FUNCTION_NAME, args)
+            .call_method(E::FUNCTION_NAME, &args)
             .map_err(|message| Error::PythonCall { message })?;
 
         // 3. Deserialize response with path tracking
@@ -101,10 +102,11 @@ impl YTMusic {
 
     /// Call any ytmusicapi method by name with raw JSON arguments.
     ///
-    /// Unlike [`call`], this does not require a compile-time endpoint type.
+    /// Unlike [`Self::call`], this does not require a compile-time endpoint
+    /// type.
     /// Arguments are passed directly to the Python method.
     #[instrument("call_raw", skip(self, args), fields(method = %method))]
-    pub fn call_raw(&self, method: &str, args: Value) -> Result<Value> {
+    pub fn call_raw(&self, method: &str, args: &Value) -> Result<Value> {
         self.inner
             .call_method(method, args)
             .map_err(|message| Error::PythonCall { message })

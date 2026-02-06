@@ -37,57 +37,83 @@ static CURRENT_DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 static CONFIG_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// Returns the path to the user's home directory.
+///
+/// # Panics
+///
+/// Panics if the current user's home directory cannot be determined.
 pub fn home_dir() -> &'static PathBuf {
     HOME_DIR.get_or_init(|| dirs::home_dir().expect("failed to determine home directory"))
 }
 
 /// Returns the path to the configuration directory used by ytmusicapi.
+///
+/// # Panics
+///
+/// Panics if the platform configuration directory cannot be determined.
 pub fn config_dir() -> &'static PathBuf {
     CONFIG_DIR.get_or_init(|| {
-        if let Some(custom_dir) = CUSTOM_DATA_DIR.get() {
-            custom_dir.join("config")
-        } else if cfg!(target_os = "windows") {
-            dirs::config_dir()
-                .expect("failed to determine RoamingAppData directory")
-                .join("ytmusicapi")
-        } else if cfg!(any(target_os = "linux", target_os = "freebsd")) {
-            if let Ok(flatpak_xdg_config) = std::env::var("FLATPAK_XDG_CONFIG_HOME") {
-                flatpak_xdg_config.into()
-            } else {
-                dirs::config_dir().expect("failed to determine XDG_CONFIG_HOME directory")
-            }
-            .join("ytmusicapi")
-        } else {
-            home_dir().join(".config").join("ytmusicapi")
-        }
+        CUSTOM_DATA_DIR.get().map_or_else(
+            || {
+                if cfg!(target_os = "windows") {
+                    dirs::config_dir()
+                        .expect("failed to determine RoamingAppData directory")
+                        .join("ytmusicapi")
+                } else if cfg!(any(target_os = "linux", target_os = "freebsd")) {
+                    std::env::var("FLATPAK_XDG_CONFIG_HOME")
+                        .map_or_else(
+                            |_| {
+                                dirs::config_dir()
+                                    .expect("failed to determine XDG_CONFIG_HOME directory")
+                            },
+                            PathBuf::from,
+                        )
+                        .join("ytmusicapi")
+                } else {
+                    home_dir().join(".config").join("ytmusicapi")
+                }
+            },
+            |custom_dir| custom_dir.join("config"),
+        )
     })
 }
 
 /// Returns the path to the data directory used by ytmusicapi.
+///
+/// # Panics
+///
+/// Panics if the platform data directory cannot be determined.
 pub fn data_dir() -> &'static PathBuf {
     CURRENT_DATA_DIR.get_or_init(|| {
-        if let Some(custom_dir) = CUSTOM_DATA_DIR.get() {
-            custom_dir.clone()
-        } else if cfg!(any(target_os = "linux", target_os = "freebsd")) {
-            if let Ok(flatpak_xdg_data) = std::env::var("FLATPAK_XDG_DATA_HOME") {
-                flatpak_xdg_data.into()
-            } else {
-                dirs::data_local_dir().expect("failed to determine XDG_DATA_HOME directory")
-            }
-            .join("ytmusicapi")
-        } else {
-            dirs::data_local_dir()
-                .expect("failed to determine LocalAppData directory")
-                .join("ytmusicapi")
-        }
+        CUSTOM_DATA_DIR.get().map_or_else(
+            || {
+                if cfg!(any(target_os = "linux", target_os = "freebsd")) {
+                    std::env::var("FLATPAK_XDG_DATA_HOME")
+                        .map_or_else(
+                            |_| {
+                                dirs::data_local_dir()
+                                    .expect("failed to determine XDG_DATA_HOME directory")
+                            },
+                            PathBuf::from,
+                        )
+                        .join("ytmusicapi")
+                } else {
+                    dirs::data_local_dir()
+                        .expect("failed to determine LocalAppData directory")
+                        .join("ytmusicapi")
+                }
+            },
+            Clone::clone,
+        )
     })
 }
 
 /// Sets a custom directory for all user data, overriding the default data
-/// directory. This function must be called before any other path operations
-/// that depend on the data directory. The directory's path will be
-/// canonicalized to an absolute path by a blocking FS operation. The directory
-/// will be created if it doesn't exist.
+/// directory.
+///
+/// This function must be called before any other path operations that depend on
+/// the data directory. The directory's path will be canonicalized to an
+/// absolute path by a blocking FS operation. The directory will be created if
+/// it doesn't exist.
 ///
 /// # Arguments
 ///
@@ -108,15 +134,16 @@ pub fn data_dir() -> &'static PathBuf {
 /// * The directory's path cannot be canonicalized to an absolute path
 /// * The directory cannot be created
 pub fn set_custom_data_dir<P: ?Sized + AsRef<Path>>(dir: &P) -> &'static PathBuf {
-    if CURRENT_DATA_DIR.get().is_some() || CONFIG_DIR.get().is_some() {
-        panic!("set_custom_data_dir called after data_dir or config_dir was initialized");
-    }
+    assert!(
+        !(CURRENT_DATA_DIR.get().is_some() || CONFIG_DIR.get().is_some()),
+        "set_custom_data_dir called after data_dir or config_dir was initialized"
+    );
     CUSTOM_DATA_DIR.get_or_init(|| {
         let mut path = dir.as_ref().to_path_buf();
-        if path.is_relative() {
-            if let Ok(abs) = path.canonicalize() {
-                path = abs;
-            }
+        if path.is_relative()
+            && let Ok(abs) = path.canonicalize()
+        {
+            path = abs;
         }
 
         std::fs::create_dir_all(&path).unwrap_or_else(|e| {
@@ -131,6 +158,10 @@ pub fn set_custom_data_dir<P: ?Sized + AsRef<Path>>(dir: &P) -> &'static PathBuf
 }
 
 /// Returns the path to the temp directory used by ytmusicapi.
+///
+/// # Panics
+///
+/// Panics if the platform cache directory cannot be determined.
 pub fn temp_dir() -> &'static PathBuf {
     static TEMP_DIR: OnceLock<PathBuf> = OnceLock::new();
     TEMP_DIR.get_or_init(|| {
@@ -147,12 +178,12 @@ pub fn temp_dir() -> &'static PathBuf {
         }
 
         if cfg!(any(target_os = "linux", target_os = "freebsd")) {
-            return if let Ok(flatpak_xdg_cache) = std::env::var("FLATPAK_XDG_CACHE_HOME") {
-                flatpak_xdg_cache.into()
-            } else {
-                dirs::cache_dir().expect("failed to determine XDG_CACHE_HOME directory")
-            }
-            .join("ytmusicapi");
+            return std::env::var("FLATPAK_XDG_CACHE_HOME")
+                .map_or_else(
+                    |_| dirs::cache_dir().expect("failed to determine XDG_CACHE_HOME directory"),
+                    PathBuf::from,
+                )
+                .join("ytmusicapi");
         }
 
         home_dir().join(".cache").join("ytmusicapi")

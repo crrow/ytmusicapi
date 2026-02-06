@@ -17,6 +17,7 @@ allow = [
     "Unicode-3.0",
     "CC0-1.0",
     "BSL-1.0",
+    "MPL-2.0",
 ]
 confidence-threshold = 0.8
 
@@ -51,6 +52,8 @@ skip = [
     # thiserror: various crates still on v1
     { crate = "thiserror@1.0.69", reason = "ecosystem transition to v2 in progress" },
     { crate = "thiserror-impl@1.0.69", reason = "transitive from thiserror 1.x" },
+    # getrandom: dirs/redox_users on 0.2 vs current ecosystem on 0.3
+    { crate = "getrandom@0.2.17", reason = "dirs-sys/redox_users still depends on getrandom 0.2" },
     # windows-*: ecosystem version fragmentation (rustix 0.38 vs newer versions)
     { crate = "windows_aarch64_gnullvm@0.52.6", reason = "windows-targets 0.52.6 uses older version" },
     { crate = "windows_aarch64_msvc@0.52.6", reason = "windows-targets 0.52.6 uses older version" },

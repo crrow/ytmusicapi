@@ -88,11 +88,11 @@ lint:
     @echo "📚 Building documentation..."
     cargo doc --workspace --all-features --no-deps
     @echo "🔍 Linting protobuf..."
-    cd api && buf lint
+    if [ -d api ]; then cd api && buf lint; else echo "ℹ️ Skipping protobuf lint (api/ not found)"; fi
     @echo "🔍 Linting YAML files..."
     yamllint-rs .
     @echo "🔍 Linting GitHub Actions..."
-    find .github/workflows -name '*.yml' ! -name 'release.yml' -exec zizmor {} +
+    zizmor .github/workflows/lint.yml .github/workflows/rust.yml .github/workflows/test.yml
     @echo "🔍 Checking dependencies (advisories & bans)..."
     cargo deny check
     @echo "✅ All linting checks passed!"

@@ -114,7 +114,7 @@ impl YTMusic {
     /// * `method` - The method name (e.g., "search", "get_song", "get_album")
     /// * `args` - Arguments as a JSON Value (array for positional args, object
     ///   for keyword args)
-    pub fn call_method(&self, method: &str, args: Value) -> Result<Value, String> {
+    pub fn call_method(&self, method: &str, args: &Value) -> Result<Value, String> {
         Python::attach(|py| {
             let py_instance = self.py_instance.bind(py);
             let json_mod = py.import("json").map_err(|e| e.to_string())?;
@@ -162,7 +162,7 @@ impl YTMusic {
 
     /// Check whether the current client is authenticated.
     pub fn check_auth(&self) -> Result<(), String> {
-        self.call_method("_check_auth", Value::Array(Vec::new()))
+        self.call_method("_check_auth", &Value::Array(Vec::new()))
             .map(|_| ())
     }
 
@@ -170,7 +170,7 @@ impl YTMusic {
     ///
     /// This calls the internal `_send_request` and returns the JSON-decoded
     /// response body.
-    pub fn send_request(&self, endpoint: &str, body: Value) -> Result<Value, String> {
+    pub fn send_request(&self, endpoint: &str, body: &Value) -> Result<Value, String> {
         Python::attach(|py| {
             let py_instance = self.py_instance.bind(py);
             let json_mod = py.import("json").map_err(|e| e.to_string())?;
@@ -274,7 +274,7 @@ impl YTMusic {
 pub fn call_python_function(
     module_path: &str,
     function_name: &str,
-    args: Value,
+    args: &Value,
 ) -> Result<Value, String> {
     ensure_python_home();
 

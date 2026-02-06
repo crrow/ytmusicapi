@@ -60,20 +60,21 @@ impl From<&str> for SearchRequest {
     fn from(value: &str) -> Self { Self::from(value.to_owned()) }
 }
 
-fn is_false(value: &bool) -> bool { !*value }
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_false(value: &bool) -> bool { !*value }
 
 fn validate_search_request(request: &SearchRequest) -> Result<(), ValidationError> {
     if request.scope == Some(SearchScope::Uploads) && request.filter.is_some() {
         return Err(ValidationError::new("filter_not_allowed_for_uploads"));
     }
 
-    if request.scope == Some(SearchScope::Library) {
-        if matches!(
+    if request.scope == Some(SearchScope::Library)
+        && matches!(
             request.filter,
             Some(SearchFilter::CommunityPlaylists | SearchFilter::FeaturedPlaylists)
-        ) {
-            return Err(ValidationError::new("filter_not_allowed_for_library"));
-        }
+        )
+    {
+        return Err(ValidationError::new("filter_not_allowed_for_library"));
     }
 
     Ok(())
@@ -256,6 +257,7 @@ impl From<&str> for SearchSongsRequest {
     fn from(value: &str) -> Self { Self::from(value.to_owned()) }
 }
 
+#[allow(clippy::unnecessary_wraps)]
 fn validate_search_songs_request(request: &SearchSongsRequest) -> Result<(), ValidationError> {
     if request.scope == Some(SearchScope::Uploads) {
         return Ok(());

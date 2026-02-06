@@ -1,6 +1,7 @@
 [workspace.package]
 version = "0.0.1"
 edition = "2024"
+description = "Rust bindings and tooling for YouTube Music API interactions"
 license = "Apache-2.0"
 authors = ["crrow"]
 repository = "https://github.com/crrow/ytmusicapi"
@@ -45,7 +46,7 @@ async-trait = "^0.1"
 axum = "^0.8"
 axum-tracing-opentelemetry = "0.33.0"
 bon = "^3.6"
-bytes = "^1.11"
+bytes = "1.11.1"
 chrono = "^0.4"
 cucumber = "^0.21"
 derive_more = { version = "2.0", features = ["full"] }

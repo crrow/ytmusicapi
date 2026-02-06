@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use std::fmt::Write as _;
+
 use snafu::Snafu;
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -24,7 +26,7 @@ pub enum Error {
     SerializeRequest { source: serde_json::Error },
     #[snafu(display(
         "Failed to parse response for endpoint '{endpoint}': {source}{}",
-        format_parse_context(path, snippet, path_snippet)
+        format_parse_context(path.as_ref(), snippet.as_ref(), path_snippet.as_ref())
     ))]
     ParseResponse {
         source:       serde_json::Error,
@@ -69,21 +71,21 @@ fn truncate_python_error(message: &str) -> String {
 }
 
 fn format_parse_context(
-    path: &Option<String>,
-    snippet: &Option<String>,
-    path_snippet: &Option<String>,
+    path: Option<&String>,
+    snippet: Option<&String>,
+    path_snippet: Option<&String>,
 ) -> String {
     let mut out = String::new();
-    if let Some(value) = path {
-        if !value.is_empty() {
-            out.push_str(&format!("\nPath: {value}"));
-        }
+    if let Some(value) = path
+        && !value.is_empty()
+    {
+        let _ = write!(out, "\nPath: {value}");
     }
     if let Some(value) = path_snippet {
-        out.push_str(&format!("\nPath value: {value}"));
+        let _ = write!(out, "\nPath value: {value}");
     }
     if let Some(value) = snippet {
-        out.push_str(&format!("\nResponse snippet: {value}"));
+        let _ = write!(out, "\nResponse snippet: {value}");
     }
     out
 }
