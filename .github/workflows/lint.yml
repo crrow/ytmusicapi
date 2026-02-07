@@ -34,6 +34,13 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Enforce python-wrapper scope
+        run: |
+          if grep -q 'crates/ytmusicapi-driver/ytmusicapi-native' Cargo.toml; then
+            echo "ytmusicapi-native must not be in workspace members"
+            exit 1
+          fi
+
       - name: Get Rust version from toolchain
         id: rust-version
         run: |
@@ -96,6 +103,6 @@ jobs:
           if [[ "$RUST_FORMAT_RESULT" != "success" || \
                 "$CARGO_DENY_RESULT" != "success" ]]; then
             echo "One or more lint jobs failed"
-            exit true
+            exit 1
           fi
           echo "All lint jobs passed successfully"

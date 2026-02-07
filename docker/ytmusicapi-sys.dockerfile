@@ -1,48 +1,55 @@
-FROM rust:1-bookworm
+# Stage 1: Build the binary with full Rust toolchain
+FROM rust:1-bookworm AS builder
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
-ARG PYTHON_VERSION=3.10
-
-# Install uv and required tools
+# Install Python development libraries for pyo3 linking
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends curl ca-certificates && \
-    rm -rf /var/lib/apt/lists/* && \
-    curl -fsSL https://astral.sh/uv/install.sh | sh
-ENV PATH="/root/.local/bin:$PATH"
+    apt-get install -y --no-install-recommends \
+        python3-dev \
+        && \
+    rm -rf /var/lib/apt/lists/*
 
-# Install Python via uv
-RUN uv python install "${PYTHON_VERSION}"
+WORKDIR /app
+COPY . .
+
+# Build the cmd binary (ytmusicapi-cmd package -> ytmusicapi binary)
+# build.rs will automatically install uv + Python + ytmusicapi during build
+RUN cargo build -p ytmusicapi-cmd --release
+
+# Copy the compiled binary
+RUN mkdir -p /build && \
+    cp target/release/ytmusicapi /build/ytmusicapi && \
+    ls -lh /build/
+
+# Stage 2: Runtime environment (clean Debian, no Rust, no Python)
+FROM debian:bookworm-slim
+
+SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
+
+# Install only curl and ca-certificates for uv download
+# Note: NO Python installed. Binary will auto-install Python via uv on first run
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        curl \
+        ca-certificates \
+        libssl3 \
+        && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy the binary and wrapper script from builder
+COPY --from=builder /build/ytmusicapi /usr/local/bin/ytmusicapi-bin
+COPY docker/ytmusicapi-wrapper.sh /usr/local/bin/ytmusicapi
+
+# Make wrapper executable
+RUN chmod +x /usr/local/bin/ytmusicapi
+
+# Install jq for parsing JSON config
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends jq && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Copy workspace files
-COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
-
-# Copy only required crates
-COPY crates/ytmusicapi-sys crates/ytmusicapi-sys
-COPY crates/ytmusicapi-paths crates/ytmusicapi-paths
-
-# Stub out other workspace members to satisfy workspace
-RUN mkdir -p crates/cmd/src && echo "fn main() {}" > crates/cmd/src/main.rs && \
-    printf '[package]\nname = "ytmusicapi-cmd"\nversion = "0.0.1"\nedition = "2024"\n' > crates/cmd/Cargo.toml && \
-    mkdir -p crates/common/base/src && touch crates/common/base/src/lib.rs && \
-    printf '[package]\nname = "ytmusicapi-base"\nversion = "0.0.1"\nedition = "2024"\n' > crates/common/base/Cargo.toml && \
-    mkdir -p crates/common/error/src && touch crates/common/error/src/lib.rs && \
-    printf '[package]\nname = "ytmusicapi-error"\nversion = "0.0.1"\nedition = "2024"\n' > crates/common/error/Cargo.toml && \
-    mkdir -p crates/common/telemetry/src && touch crates/common/telemetry/src/lib.rs && \
-    printf '[package]\nname = "ytmusicapi-common-telemetry"\nversion = "0.0.1"\nedition = "2024"\n' > crates/common/telemetry/Cargo.toml && \
-    mkdir -p crates/ytmusicapi-sys2/src && touch crates/ytmusicapi-sys2/src/lib.rs && \
-    printf '[package]\nname = "ytmusicapi-sys2"\nversion = "0.0.1"\nedition = "2024"\n' > crates/ytmusicapi-sys2/Cargo.toml
-
-# Build ytmusicapi-sys with uv-managed Python
-# build.rs will automatically install ytmusicapi and set rpath
-RUN echo "==> Building ytmusicapi-sys..." && \
-    PYO3_PYTHON=$(uv python find "${PYTHON_VERSION}") cargo build -p ytmusicapi-sys
-
-# Run tests with full output
-RUN echo "==> Running test_initialization..." && \
-    PYO3_PYTHON=$(uv python find "${PYTHON_VERSION}") cargo test -p ytmusicapi-sys test_initialization -- --nocapture --show-output && \
-    echo "==> Test completed successfully!"
-
-CMD ["echo", "ytmusicapi-sys build and test successful"]
+# Test that the binary can run and automatically install Python environment
+CMD ["/usr/local/bin/ytmusicapi", "--help"]

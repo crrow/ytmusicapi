@@ -12,151 +12,42 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use std::{path::Path, sync::Once};
+mod setup;
 
-use pyo3::{prelude::*, types::PyDict};
+use std::{env, sync::OnceLock};
+
+use pyo3::{
+    prelude::*,
+    types::{PyDict, PyTuple},
+};
 use serde_json::Value;
-
-/// Set PYTHONHOME from the compile-time recorded path if not already set.
-/// This is needed for standalone Python builds (e.g. uv-managed) where
-/// the baked-in sys.prefix is wrong.
-fn ensure_python_home() {
-    static INIT: Once = Once::new();
-    INIT.call_once(|| {
-        if std::env::var_os("PYTHONHOME").is_some() {
-            return;
-        }
-        let home = env!("PYTHON_HOME");
-        if Path::new(home).exists() {
-            // SAFETY: called exactly once before Python is initialized
-            unsafe { std::env::set_var("PYTHONHOME", home) };
-        }
-    });
-}
 
 /// A wrapper around the Python YTMusic class.
 pub struct YTMusic {
-    py_instance: Py<PyAny>,
+    cookie: String,
 }
 
 impl YTMusic {
     /// Create a YTMusic client from a browser cookie string.
-    ///
-    /// Pass the raw cookie text copied from your browser's developer tools.
-    /// The cookie must contain `__Secure-3PAPISID` for authentication.
     pub fn new(cookie: &str) -> Result<Self, String> {
-        ensure_python_home();
+        let cookie = cookie.trim().to_string();
+        if cookie.is_empty() {
+            return Err("Cookie cannot be empty".to_string());
+        }
 
-        Python::attach(|py| {
-            // Step 1: Call setup_browser to generate complete headers JSON
-            // This mimics: ytmusicapi.auth.browser.setup_browser(None, headers_raw)
-            let browser_mod = py.import("ytmusicapi.auth.browser").map_err(|e| {
-                format!(
-                    "Failed to import ytmusicapi: {e}. Please install it: pip install ytmusicapi"
-                )
-            })?;
-
-            let setup_fn = browser_mod
-                .getattr("setup_browser")
-                .map_err(|e| format!("Failed to get setup_browser function: {e}"))?;
-
-            // Construct minimal headers_raw with cookie and x-goog-authuser
-            let headers_raw = format!("cookie: {}\nx-goog-authuser: 0", cookie.trim());
-
-            // Call setup_browser(filepath=None, headers_raw=headers_raw)
-            let headers_json_str: String = setup_fn
-                .call1((py.None(), headers_raw))
-                .map_err(|e| format!("Failed to setup browser headers: {e}"))?
-                .extract()
-                .map_err(|e: pyo3::PyErr| format!("Failed to extract headers JSON: {e}"))?;
-
-            // Step 2: Add placeholder authorization header for BROWSER auth type detection
-            // Python will regenerate this on every request with the correct SAPISIDHASH
-            let json_mod = py.import("json").map_err(|e| e.to_string())?;
-            let headers_dict = json_mod
-                .call_method1("loads", (headers_json_str,))
-                .map_err(|e| format!("Failed to parse headers JSON: {e}"))?;
-
-            headers_dict
-                .set_item("authorization", "SAPISIDHASH placeholder")
-                .map_err(|e| e.to_string())?;
-
-            let final_json_str = json_mod
-                .call_method1("dumps", (headers_dict,))
-                .map_err(|e| format!("Failed to serialize headers: {e}"))?;
-            let final_json_str: String = final_json_str
-                .extract()
-                .map_err(|e: pyo3::PyErr| e.to_string())?;
-
-            // Step 3: Create YTMusic instance with the complete headers JSON
-            let ytmusic_module = py
-                .import("ytmusicapi")
-                .map_err(|e| format!("Failed to import ytmusicapi: {e}"))?;
-
-            let ytmusic_class = ytmusic_module
-                .getattr("YTMusic")
-                .map_err(|e| format!("Failed to get YTMusic class: {e}"))?;
-
-            let instance = ytmusic_class
-                .call1((final_json_str,))
-                .map_err(|e| format!("Failed to create YTMusic instance: {e}"))?;
-
-            Ok(Self {
-                py_instance: instance.unbind(),
-            })
-        })
+        Ok(Self { cookie })
     }
 
     /// Call a method on the Python YTMusic instance.
-    ///
-    /// # Arguments
-    ///
-    /// * `method` - The method name (e.g., "search", "get_song", "get_album")
-    /// * `args` - Arguments as a JSON Value (array for positional args, object
-    ///   for keyword args)
     pub fn call_method(&self, method: &str, args: &Value) -> Result<Value, String> {
-        Python::attach(|py| {
-            let py_instance = self.py_instance.bind(py);
-            let json_mod = py.import("json").map_err(|e| e.to_string())?;
+        if !args.is_array() && !args.is_object() {
+            return Err("Args must be an array or object".to_string());
+        }
 
-            let result = if let Value::Array(arr) = &args {
-                // Convert each arg to Python object using json.loads()
-                let py_args: Result<Vec<_>, String> = arr
-                    .iter()
-                    .map(|v| {
-                        let json_str = serde_json::to_string(v).map_err(|e| e.to_string())?;
-                        json_mod
-                            .call_method1("loads", (json_str,))
-                            .map_err(|e| e.to_string())
-                    })
-                    .collect();
-
-                let tuple: Bound<'_, pyo3::types::PyTuple> =
-                    pyo3::types::PyTuple::new(py, py_args?).map_err(|e| e.to_string())?;
-
-                py_instance
-                    .call_method1(method, tuple)
-                    .map_err(|e| format!("Method call failed: {e}"))?
-            } else if let Value::Object(_) = &args {
-                // Convert kwargs object to Python dict using json.loads()
-                let json_str = serde_json::to_string(&args).map_err(|e| e.to_string())?;
-                let py_kwargs = json_mod
-                    .call_method1("loads", (json_str,))
-                    .map_err(|e| e.to_string())?;
-                let kwargs: &Bound<'_, PyDict> = py_kwargs
-                    .cast()
-                    .map_err(|e| format!("Failed to cast to dict: {e}"))?;
-
-                py_instance
-                    .call_method(method, (), Some(kwargs))
-                    .map_err(|e| format!("Method call failed: {e}"))?
-            } else {
-                return Err("Args must be an array or object".to_string());
-            };
-
-            // Convert Python result to JSON using json.dumps()
-            let json_str = py_to_json_value(py, &json_mod, &result)?;
-            serde_json::from_str(&json_str).map_err(|e| format!("Failed to parse result JSON: {e}"))
+        with_interpreter(|py| {
+            let instance = build_client(py, &self.cookie)?;
+            let method_obj = instance.getattr(method).map_err(|e| e.to_string())?;
+            call_python_callable(py, &method_obj, args)
         })
     }
 
@@ -167,66 +58,54 @@ impl YTMusic {
     }
 
     /// Send a POST request using the underlying Python client.
-    ///
-    /// This calls the internal `_send_request` and returns the JSON-decoded
-    /// response body.
     pub fn send_request(&self, endpoint: &str, body: &Value) -> Result<Value, String> {
-        Python::attach(|py| {
-            let py_instance = self.py_instance.bind(py);
+        with_interpreter(|py| {
+            let instance = build_client(py, &self.cookie)?;
             let json_mod = py.import("json").map_err(|e| e.to_string())?;
 
-            let json_str = serde_json::to_string(&body).map_err(|e| e.to_string())?;
+            let body_json = serde_json::to_string(body).map_err(|e| e.to_string())?;
             let py_body = json_mod
-                .call_method1("loads", (json_str,))
+                .call_method1("loads", (body_json,))
                 .map_err(|e| e.to_string())?;
 
-            let response = py_instance
+            let response = instance
                 .call_method1("_send_request", (endpoint, py_body))
                 .map_err(|e| format!("POST request failed: {e}"))?;
 
-            let json_str = json_mod
-                .call_method1("dumps", (&response,))
-                .map_err(|e| format!("Failed to serialize response: {e}"))?;
-            let json_str: String = json_str.extract().map_err(|e: pyo3::PyErr| e.to_string())?;
-            serde_json::from_str(&json_str)
-                .map_err(|e| format!("Failed to parse response JSON: {e}"))
+            py_to_json_value(py, &response)
         })
     }
 
     /// Send a GET request using the underlying Python client.
-    ///
-    /// This calls the internal `_send_get_request` and returns the JSON-decoded
-    /// response body.
     pub fn send_get_request(
         &self,
         url: &str,
         params: Option<Value>,
         use_base_headers: bool,
     ) -> Result<Value, String> {
-        Python::attach(|py| {
-            let py_instance = self.py_instance.bind(py);
+        with_interpreter(|py| {
+            let instance = build_client(py, &self.cookie)?;
             let json_mod = py.import("json").map_err(|e| e.to_string())?;
 
-            let py_params: Py<PyAny> = match params {
-                Some(value) => {
-                    let json_str = serde_json::to_string(&value).map_err(|e| e.to_string())?;
-                    json_mod
-                        .call_method1("loads", (json_str,))
-                        .map_err(|e| e.to_string())?
-                        .unbind()
-                }
-                None => py.None(),
-            };
-
             let kwargs = PyDict::new(py);
-            kwargs
-                .set_item("params", py_params)
-                .map_err(|e| e.to_string())?;
+            if let Some(value) = params {
+                let json_str = serde_json::to_string(&value).map_err(|e| e.to_string())?;
+                let py_params = json_mod
+                    .call_method1("loads", (json_str,))
+                    .map_err(|e| e.to_string())?;
+                kwargs
+                    .set_item("params", py_params)
+                    .map_err(|e| e.to_string())?;
+            } else {
+                kwargs
+                    .set_item("params", py.None())
+                    .map_err(|e| e.to_string())?;
+            }
             kwargs
                 .set_item("use_base_headers", use_base_headers)
                 .map_err(|e| e.to_string())?;
 
-            let response = py_instance
+            let response = instance
                 .call_method("_send_get_request", (url,), Some(&kwargs))
                 .map_err(|e| format!("GET request failed: {e}"))?;
 
@@ -234,114 +113,214 @@ impl YTMusic {
                 .getattr("text")
                 .map_err(|e| format!("Failed to access response text: {e}"))?
                 .extract()
-                .map_err(|e: pyo3::PyErr| e.to_string())?;
+                .map_err(|e: PyErr| e.to_string())?;
 
-            let parsed = json_mod
-                .call_method1("loads", (text,))
-                .map_err(|e| format!("Failed to parse response JSON: {e}"))?;
-            let json_str = json_mod
-                .call_method1("dumps", (&parsed,))
-                .map_err(|e| format!("Failed to serialize response: {e}"))?;
-            let json_str: String = json_str.extract().map_err(|e: pyo3::PyErr| e.to_string())?;
-            serde_json::from_str(&json_str)
-                .map_err(|e| format!("Failed to parse response JSON: {e}"))
+            serde_json::from_str(&text).map_err(|e| format!("Failed to parse response JSON: {e}"))
         })
     }
 }
 
 /// Call a Python function with arguments.
-///
-/// This is a pure function call - useful for calling ytmusicapi's parser
-/// functions or any other Python utility function.
-///
-/// # Arguments
-///
-/// * `module_path` - The module path (e.g., "ytmusicapi.parsers.albums")
-/// * `function_name` - The function name (e.g., "parse_album")
-/// * `args` - Arguments as a JSON Value (array for positional args, object for
-///   keyword args)
-///
-/// # Example
-///
-/// ```ignore
-/// // Call ytmusicapi parser function
-/// let result = call_python_function(
-///     "ytmusicapi.parsers.albums",
-///     "parse_album",
-///     json!([response_data])
-/// )?;
-/// ```
 pub fn call_python_function(
     module_path: &str,
     function_name: &str,
     args: &Value,
 ) -> Result<Value, String> {
-    ensure_python_home();
+    if !args.is_array() && !args.is_object() {
+        return Err("Args must be an array or object".to_string());
+    }
 
-    Python::attach(|py| {
-        // Import the module
+    with_interpreter(|py| {
         let module = py
             .import(module_path)
             .map_err(|e| format!("Failed to import module {module_path}: {e}"))?;
-
-        // Get the function
         let function = module
             .getattr(function_name)
             .map_err(|e| format!("Failed to get function {function_name}: {e}"))?;
-
-        let json_mod = py.import("json").map_err(|e| e.to_string())?;
-
-        // Prepare arguments
-        let result = if let Value::Array(arr) = &args {
-            let py_args: Result<Vec<_>, String> = arr
-                .iter()
-                .map(|v| {
-                    let json_str = serde_json::to_string(v).map_err(|e| e.to_string())?;
-                    json_mod
-                        .call_method1("loads", (json_str,))
-                        .map_err(|e| e.to_string())
-                })
-                .collect();
-
-            let tuple = pyo3::types::PyTuple::new(py, py_args?).map_err(|e| e.to_string())?;
-            function
-                .call1(tuple)
-                .map_err(|e| format!("Function call failed: {e}"))?
-        } else if let Value::Object(_) = &args {
-            let json_str = serde_json::to_string(&args).map_err(|e| e.to_string())?;
-            let py_kwargs = json_mod
-                .call_method1("loads", (json_str,))
-                .map_err(|e| e.to_string())?;
-            let kwargs: &Bound<'_, PyDict> = py_kwargs
-                .cast()
-                .map_err(|e| format!("Failed to cast to dict: {e}"))?;
-
-            function
-                .call((), Some(kwargs))
-                .map_err(|e| format!("Function call failed: {e}"))?
-        } else {
-            return Err("Args must be an array or object".to_string());
-        };
-
-        // Convert result to JSON
-        let json_str = py_to_json_value(py, &json_mod, &result)?;
-        serde_json::from_str(&json_str).map_err(|e| format!("Failed to parse result JSON: {e}"))
+        call_python_callable(py, &function, args)
     })
 }
 
-/// Serialize a Python object to a JSON string, handling dataclasses and other
-/// non-standard types via a custom `default` handler for `json.dumps`.
-fn py_to_json_value(
+fn with_interpreter<T, F>(f: F) -> Result<T, String>
+where
+    F: FnOnce(Python<'_>) -> Result<T, String>,
+{
+    let venv = setup::ensure_runtime_env()?;
+    configure_python_env(venv)?;
+
+    Python::attach(|py| {
+        configure_sys_path(py, venv)?;
+        f(py)
+    })
+}
+
+fn configure_python_env(venv: &ytmusicapi_uv::VenvInfo) -> Result<(), String> {
+    static PYTHON_ENV_INIT: OnceLock<Result<(), String>> = OnceLock::new();
+    PYTHON_ENV_INIT
+        .get_or_init(|| {
+            if let Some(home) = venv.python_exe.parent().and_then(|p| p.parent()) {
+                // SAFETY: initialized once before first Python interpreter initialization.
+                unsafe {
+                    env::set_var("PYTHONHOME", home);
+
+                    // Set library path so the runtime can find libpython
+                    let lib_dir = home.join("lib");
+                    if lib_dir.exists() {
+                        #[cfg(target_os = "macos")]
+                        {
+                            let current = env::var("DYLD_LIBRARY_PATH").unwrap_or_default();
+                            let new_path = if current.is_empty() {
+                                lib_dir.to_string_lossy().to_string()
+                            } else {
+                                format!("{}:{}", lib_dir.to_string_lossy(), current)
+                            };
+                            env::set_var("DYLD_LIBRARY_PATH", new_path);
+                        }
+
+                        #[cfg(target_os = "linux")]
+                        {
+                            let current = env::var("LD_LIBRARY_PATH").unwrap_or_default();
+                            let new_path = if current.is_empty() {
+                                lib_dir.to_string_lossy().to_string()
+                            } else {
+                                format!("{}:{}", lib_dir.to_string_lossy(), current)
+                            };
+                            env::set_var("LD_LIBRARY_PATH", new_path);
+                        }
+                    }
+                }
+            }
+            Ok(())
+        })
+        .clone()
+}
+
+fn configure_sys_path(py: Python<'_>, venv: &ytmusicapi_uv::VenvInfo) -> Result<(), String> {
+    let sys = py.import("sys").map_err(|e| e.to_string())?;
+    let path = sys.getattr("path").map_err(|e| e.to_string())?;
+
+    if let Ok(override_path) = env::var("YTMUSICAPI_PYTHONPATH") {
+        path.call_method1("insert", (0, override_path))
+            .map_err(|e| format!("Failed to set YTMUSICAPI_PYTHONPATH: {e}"))?;
+    }
+
+    // Add venv site-packages to sys.path
+    let site_packages = if cfg!(windows) {
+        venv.path.join("Lib").join("site-packages")
+    } else {
+        venv.path.join("lib").join(format!(
+            "python{}.{}",
+            env::var("YTMUSICAPI_PYTHON_VERSION")
+                .unwrap_or_else(|_| "3.11".to_string())
+                .split('.')
+                .next()
+                .unwrap_or("3"),
+            env::var("YTMUSICAPI_PYTHON_VERSION")
+                .unwrap_or_else(|_| "3.11".to_string())
+                .split('.')
+                .nth(1)
+                .unwrap_or("11")
+        )).join("site-packages")
+    };
+
+    if site_packages.exists() {
+        path.call_method1("insert", (0, site_packages.to_string_lossy().to_string()))
+            .map_err(|e| format!("Failed to add site-packages to sys.path: {e}"))?;
+    }
+
+    Ok(())
+}
+
+fn build_client<'py>(py: Python<'py>, cookie: &str) -> Result<Bound<'py, PyAny>, String> {
+    let browser_mod = py
+        .import("ytmusicapi.auth.browser")
+        .map_err(|e| format!("Failed to import ytmusicapi.auth.browser: {e}"))?;
+
+    let setup_fn = browser_mod
+        .getattr("setup_browser")
+        .map_err(|e| format!("Failed to get setup_browser function: {e}"))?;
+
+    let headers_raw = format!("cookie: {}\nx-goog-authuser: 0", cookie.trim());
+    let headers_json_str: String = setup_fn
+        .call1((py.None(), headers_raw))
+        .map_err(|e| format!("Failed to setup browser headers: {e}"))?
+        .extract()
+        .map_err(|e: PyErr| format!("Failed to extract headers JSON: {e}"))?;
+
+    let json_mod = py.import("json").map_err(|e| e.to_string())?;
+    let headers_dict = json_mod
+        .call_method1("loads", (headers_json_str,))
+        .map_err(|e| format!("Failed to parse headers JSON: {e}"))?;
+
+    headers_dict
+        .set_item("authorization", "SAPISIDHASH placeholder")
+        .map_err(|e| e.to_string())?;
+
+    let final_json_str: String = json_mod
+        .call_method1("dumps", (&headers_dict,))
+        .map_err(|e| format!("Failed to serialize headers: {e}"))?
+        .extract()
+        .map_err(|e: PyErr| e.to_string())?;
+
+    let ytmusic_module = py
+        .import("ytmusicapi")
+        .map_err(|e| format!("Failed to import ytmusicapi: {e}"))?;
+
+    let ytmusic_class = ytmusic_module
+        .getattr("YTMusic")
+        .map_err(|e| format!("Failed to get YTMusic class: {e}"))?;
+
+    ytmusic_class
+        .call1((final_json_str,))
+        .map_err(|e| format!("Failed to create YTMusic instance: {e}"))
+}
+
+fn call_python_callable(
     py: Python<'_>,
-    json_mod: &Bound<'_, PyAny>,
-    obj: &Bound<'_, PyAny>,
-) -> Result<String, String> {
+    callable: &Bound<'_, PyAny>,
+    args: &Value,
+) -> Result<Value, String> {
+    let json_mod = py.import("json").map_err(|e| e.to_string())?;
+
+    let result = if let Value::Array(arr) = args {
+        let py_args: Result<Vec<_>, String> = arr
+            .iter()
+            .map(|v| {
+                let json_str = serde_json::to_string(v).map_err(|e| e.to_string())?;
+                json_mod
+                    .call_method1("loads", (json_str,))
+                    .map_err(|e| e.to_string())
+            })
+            .collect();
+
+        let tuple = PyTuple::new(py, py_args?).map_err(|e| e.to_string())?;
+        callable
+            .call1(&tuple)
+            .map_err(|e| format!("Python call failed: {e}"))?
+    } else if let Value::Object(_) = args {
+        let json_str = serde_json::to_string(args).map_err(|e| e.to_string())?;
+        let py_kwargs = json_mod
+            .call_method1("loads", (json_str,))
+            .map_err(|e| e.to_string())?;
+        let kwargs = py_kwargs
+            .cast::<PyDict>()
+            .map_err(|e| format!("Failed to cast kwargs to dict: {e}"))?;
+
+        callable
+            .call((), Some(&kwargs))
+            .map_err(|e| format!("Python call failed: {e}"))?
+    } else {
+        return Err("Args must be an array or object".to_string());
+    };
+
+    py_to_json_value(py, &result)
+}
+
+fn py_to_json_value(py: Python<'_>, obj: &Bound<'_, PyAny>) -> Result<Value, String> {
+    let json_mod = py.import("json").map_err(|e| e.to_string())?;
     let default_fn = py
         .eval(
-            pyo3::ffi::c_str!(
-                "lambda o: __import__('dataclasses').asdict(o) if \
-                 __import__('dataclasses').is_dataclass(o) and not isinstance(o, type) else str(o)"
-            ),
+            c"lambda o: __import__('dataclasses').asdict(o) if __import__('dataclasses').is_dataclass(o) and not isinstance(o, type) else str(o)",
             None,
             None,
         )
@@ -349,13 +328,14 @@ fn py_to_json_value(
 
     let kwargs = PyDict::new(py);
     kwargs
-        .set_item("default", default_fn)
+        .set_item("default", &default_fn)
         .map_err(|e| e.to_string())?;
 
-    let json_str = json_mod
+    let json_str: String = json_mod
         .call_method("dumps", (obj,), Some(&kwargs))
-        .map_err(|e| format!("Failed to serialize result: {e}"))?;
-    json_str
+        .map_err(|e| format!("Failed to serialize Python value: {e}"))?
         .extract()
-        .map_err(|e: pyo3::PyErr| format!("Failed to extract JSON string: {e}"))
+        .map_err(|e: PyErr| format!("Failed to extract JSON string: {e}"))?;
+
+    serde_json::from_str(&json_str).map_err(|e| format!("Failed to parse result JSON: {e}"))
 }

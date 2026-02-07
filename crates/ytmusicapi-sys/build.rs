@@ -12,68 +12,103 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use std::{env, path::PathBuf, process::Command};
+use std::env;
+use std::fs;
+use std::path::PathBuf;
+use ytmusicapi_uv::UvManager;
 
 fn main() {
-    println!("cargo:rerun-if-env-changed=PYO3_PYTHON");
+    println!("cargo:rerun-if-env-changed=YTMUSICAPI_PYTHON_VERSION");
+    println!("cargo:rerun-if-env-changed=YTMUSICAPI_SKIP_SETUP");
 
-    let python_exe = env::var("PYO3_PYTHON")
-        .map(PathBuf::from)
-        .ok()
-        .and_then(|p| p.canonicalize().ok())
-        .or_else(|| which("python3"))
-        .or_else(|| which("python"));
+    // Allow skipping auto-setup for CI or special scenarios
+    if env::var("YTMUSICAPI_SKIP_SETUP").is_ok() {
+        return;
+    }
 
-    let Some(exe) = python_exe else {
-        panic!("No Python found. Set PYO3_PYTHON or ensure python3 is in PATH.");
-    };
+    let cache_dir = dirs::cache_dir()
+        .expect("Unable to get cache directory")
+        .join("ytmusicapi");
 
-    // Record PYTHON_HOME for runtime PYTHONHOME setup (needed for uv-managed
-    // Python)
-    if let Some(home) = exe.parent().and_then(|bin| bin.parent()) {
+    // Initialize UV manager
+    let uv = UvManager::new(cache_dir.clone()).expect("Failed to initialize UV");
+
+    // Install Python
+    let python_version = env::var("YTMUSICAPI_PYTHON_VERSION").unwrap_or_else(|_| "3.11".to_string());
+    let python = uv
+        .ensure_python(&python_version)
+        .expect("Failed to install Python");
+
+    // Create virtual environment
+    let venv_path = cache_dir.join(format!("venv-py{}", python_version));
+    let venv = uv
+        .create_venv(&venv_path, &python)
+        .expect("Failed to create virtual environment");
+
+    // Install ytmusicapi
+    if !uv
+        .is_package_installed(&venv, "ytmusicapi")
+        .unwrap_or(false)
+    {
+        println!("cargo:warning=Installing ytmusicapi...");
+        uv.install_package(&venv, "ytmusicapi")
+            .expect("Failed to install ytmusicapi");
+    }
+
+    // Set pyo3 compilation environment variables
+    println!("cargo:rustc-env=PYO3_PYTHON={}", venv.python_exe.display());
+
+    if let Some(home) = venv.python_exe.parent().and_then(|p| p.parent()) {
         println!("cargo:rustc-env=PYTHON_HOME={}", home.display());
 
-        // For uv-managed Python, add lib directory to rustc link search path
-        // This ensures libpython3.X.so can be found at runtime
+        // Find Python shared library location
+        // uv-installed Python has libs in lib/pythonX.Y/config-X.Y-<arch>-linux-gnu/
         let lib_dir = home.join("lib");
         if lib_dir.exists() {
             println!("cargo:rustc-link-search=native={}", lib_dir.display());
+
+            // Also search in lib/pythonX.Y/config-* for the actual shared library
+            if let Ok(entries) = std::fs::read_dir(&lib_dir) {
+                for entry in entries.filter_map(Result::ok) {
+                    let path = entry.path();
+                    if path.is_dir() && path.file_name().and_then(|n| n.to_str()).map_or(false, |n| n.starts_with("python")) {
+                        // Found pythonX.Y directory
+                        if let Ok(config_entries) = std::fs::read_dir(&path) {
+                            for config_entry in config_entries.filter_map(Result::ok) {
+                                let config_path = config_entry.path();
+                                if config_path.is_dir() && config_path.file_name().and_then(|n| n.to_str()).map_or(false, |n| n.starts_with("config-")) {
+                                    println!("cargo:rustc-link-search=native={}", config_path.display());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            #[cfg(unix)]
             println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib_dir.display());
         }
     }
 
-    // Install ytmusicapi if not already present
-    let check = Command::new(&exe)
-        .args(["-c", "import ytmusicapi"])
-        .output();
-
-    match check {
-        Ok(output) if output.status.success() => {}
-        _ => {
-            println!("cargo:warning=Installing ytmusicapi...");
-            let install = Command::new(&exe)
-                .args([
-                    "-m",
-                    "pip",
-                    "install",
-                    "--break-system-packages",
-                    "ytmusicapi",
-                ])
-                .output()
-                .expect("failed to run pip");
-            if !install.status.success() {
-                let stderr = String::from_utf8_lossy(&install.stderr);
-                panic!("Failed to install ytmusicapi: {stderr}");
-            }
-        }
-    }
+    // Save build configuration for runtime use
+    let config = BuildConfig {
+        python_version: python.version.clone(),
+        venv_path: venv_path.clone(),
+        python_exe: venv.python_exe.clone(),
+    };
+    write_build_config(&cache_dir, &config);
 }
 
-fn which(name: &str) -> Option<PathBuf> {
-    env::var_os("PATH").and_then(|paths| {
-        env::split_paths(&paths).find_map(|dir| {
-            let full = dir.join(name);
-            full.is_file().then_some(full)
-        })
-    })
+#[derive(serde::Serialize)]
+struct BuildConfig {
+    python_version: String,
+    venv_path: PathBuf,
+    python_exe: PathBuf,
+}
+
+fn write_build_config(cache_dir: &PathBuf, config: &BuildConfig) {
+    let config_path = cache_dir.join("build-config.json");
+    let json = serde_json::to_string_pretty(config).unwrap();
+    fs::create_dir_all(cache_dir).ok();
+    fs::write(config_path, json).ok();
 }

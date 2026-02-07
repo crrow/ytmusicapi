@@ -1,14 +1,14 @@
 [workspace.package]
 version = "0.0.1"
 edition = "2024"
-description = "Rust bindings and tooling for YouTube Music API interactions"
+description = "Typed Rust wrapper and tooling for the Python ytmusicapi project"
 license = "Apache-2.0"
 authors = ["crrow"]
 repository = "https://github.com/crrow/ytmusicapi"
 homepage = "https://github.com/crrow/ytmusicapi"
 readme = "README.md"
-keywords = ["rust", "template", "server"]
-categories = ["development-tools"]
+keywords = ["ytmusicapi", "youtube-music", "api-bindings", "python", "rust"]
+categories = ["api-bindings", "multimedia::audio"]
 
 [workspace.lints.rust]
 unsafe_code = "allow"
@@ -38,7 +38,6 @@ members = [
     "crates/ytmusicapi-sys",
     "crates/ytmusicapi-paths",
     "crates/ytmusicapi-driver/ytmusicapi-py",
-    "crates/ytmusicapi-driver/ytmusicapi-native",
     "crates/ytmusicapi-types",
 ]
 

@@ -12,12 +12,16 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-mod auth;
-mod client;
-mod error;
-mod request;
+pub fn target_triple() -> &'static str {
+    let os = std::env::consts::OS;
+    let arch = std::env::consts::ARCH;
 
-pub use auth::{Auth, CookieAuth};
-pub use client::YTMusic;
-pub use error::{Error, Result};
-pub use ytmusicapi_types::endpoint::{CallStub, Endpoint};
+    match (os, arch) {
+        ("windows", "x86_64") => "x86_64-pc-windows-msvc",
+        ("linux", "x86_64") => "x86_64-unknown-linux-gnu",
+        ("linux", "aarch64") => "aarch64-unknown-linux-gnu",
+        ("macos", "x86_64") => "x86_64-apple-darwin",
+        ("macos", "aarch64") => "aarch64-apple-darwin",
+        _ => panic!("Unsupported platform: {os}/{arch}"),
+    }
+}
