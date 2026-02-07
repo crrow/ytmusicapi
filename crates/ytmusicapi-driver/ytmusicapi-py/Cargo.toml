@@ -2,7 +2,7 @@
 name = "ytmusicapi-py"
 version = "0.0.1"
 edition.workspace = true
-description.workspace = true
+description = "Typed Rust client over the Python ytmusicapi API"
 license.workspace = true
 authors.workspace = true
 repository.workspace = true

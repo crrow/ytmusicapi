@@ -2,7 +2,7 @@
 name = "ytmusicapi-sys"
 version = "0.0.1"
 edition.workspace = true
-description.workspace = true
+description = "Embedded Python bridge for ytmusicapi with uv-managed runtime setup"
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
@@ -15,7 +15,7 @@ categories.workspace = true
 pyo3 = { version = "0.27", features = ["auto-initialize"] }
 serde.workspace = true
 serde_json.workspace = true
-dirs = "5.0"
+dirs.workspace = true
 ytmusicapi-uv = { path = "../ytmusicapi-uv" }
 
 [build-dependencies]
@@ -23,7 +23,7 @@ ytmusicapi-uv = { path = "../ytmusicapi-uv" }
 pyo3-build-config = { version = "0.27", features = ["resolve-config"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
-dirs = "5.0"
+dirs.workspace = true
 
 [dev-dependencies]
 dotenvy = "0.15"
