@@ -11,6 +11,7 @@ Native-driver work has been dropped from the current public release scope.
 - Typed endpoint models: generated in `ytmusicapi-types`
 - CLI: available in `ytmusicapi-cmd`
 - Endpoint validation progress: about 51% currently validated (`docs/ENDPOINTS_STATUS.md`, last updated 2026-02-05)
+- This is an LLM-assisted ("vibe-coded") project. Some endpoints may appear to work in manual runs, but do not yet have comprehensive automated test coverage.
 
 ## Architecture
 
