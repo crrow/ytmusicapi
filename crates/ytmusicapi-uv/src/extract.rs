@@ -12,13 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::download::Archive;
-use flate2::read::GzDecoder;
-use std::fs;
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
-use std::path::Path;
+use std::{fs, path::Path};
+
+use flate2::read::GzDecoder;
 use zip::ZipArchive;
+
+use crate::download::Archive;
 
 pub fn extract_uv<'a>(
     archive: &mut Archive<'a>,
@@ -28,7 +29,7 @@ pub fn extract_uv<'a>(
 
     match archive {
         Archive::Zip(reader) => extract_zip(reader, install_dir),
-        Archive::TarGz(response) => extract_targz(*response, install_dir),
+        Archive::TarGz(response) => extract_targz(response, install_dir),
     }
 }
 
@@ -60,18 +61,17 @@ fn extract_targz(
     let mut found = false;
     for entry in archive.entries()? {
         let mut entry = entry?;
-        if let Ok(path) = entry.path() {
-            if let Some(file_name) = path.file_name() {
-                if file_name == "uv" {
-                    let out_path = install_dir.join("uv");
-                    let mut out = std::fs::File::create(&out_path)?;
-                    std::io::copy(&mut entry, &mut out)?;
-                    #[cfg(unix)]
-                    std::fs::set_permissions(&out_path, std::fs::Permissions::from_mode(0o755))?;
-                    found = true;
-                    break;
-                }
-            }
+        if let Ok(path) = entry.path()
+            && let Some(file_name) = path.file_name()
+            && file_name == "uv"
+        {
+            let out_path = install_dir.join("uv");
+            let mut out = std::fs::File::create(&out_path)?;
+            std::io::copy(&mut entry, &mut out)?;
+            #[cfg(unix)]
+            std::fs::set_permissions(&out_path, std::fs::Permissions::from_mode(0o755))?;
+            found = true;
+            break;
         }
     }
     if !found {

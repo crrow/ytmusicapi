@@ -12,25 +12,27 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::install::find_or_download_uv;
-use crate::Result;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::{
+    path::{Path, PathBuf},
+    process::Command,
+};
+
+use crate::{Result, install::find_or_download_uv};
 
 #[derive(Debug, Clone)]
 pub struct PythonInstallation {
-    pub version: String,
+    pub version:    String,
     pub executable: PathBuf,
 }
 
 #[derive(Debug, Clone)]
 pub struct VenvInfo {
-    pub path: PathBuf,
+    pub path:       PathBuf,
     pub python_exe: PathBuf,
 }
 
 pub struct UvManager {
-    uv_exe: PathBuf,
+    uv_exe:    PathBuf,
     #[allow(dead_code)]
     cache_dir: PathBuf,
 }
@@ -64,7 +66,7 @@ impl UvManager {
                     .trim()
                     .to_string();
                 return Ok(PythonInstallation {
-                    version: version.to_string(),
+                    version:    version.to_string(),
                     executable: PathBuf::from(exe_path),
                 });
             }
@@ -93,11 +95,7 @@ impl UvManager {
             .map_err(|e| format!("Failed to find Python {} after install: {}", version, e))?;
 
         if !find_output.status.success() {
-            return Err(format!(
-                "Failed to find Python {} after installation",
-                version
-            )
-            .into());
+            return Err(format!("Failed to find Python {} after installation", version).into());
         }
 
         let exe_path = String::from_utf8_lossy(&find_output.stdout)
@@ -105,7 +103,7 @@ impl UvManager {
             .to_string();
 
         Ok(PythonInstallation {
-            version: version.to_string(),
+            version:    version.to_string(),
             executable: PathBuf::from(exe_path),
         })
     }

@@ -12,9 +12,12 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+use std::{
+    path::{Path, PathBuf},
+    sync::OnceLock,
+};
+
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
 use ytmusicapi_uv::{UvManager, VenvInfo};
 
 static RUNTIME_ENV: OnceLock<Result<VenvInfo, String>> = OnceLock::new();
@@ -24,7 +27,7 @@ pub fn ensure_runtime_env() -> Result<&'static VenvInfo, String> {
     RUNTIME_ENV
         .get_or_init(setup_runtime_env)
         .as_ref()
-        .map_err(|e| e.clone())
+        .map_err(Clone::clone)
 }
 
 fn setup_runtime_env() -> Result<VenvInfo, String> {
@@ -33,10 +36,11 @@ fn setup_runtime_env() -> Result<VenvInfo, String> {
         .join("ytmusicapi");
 
     // 1. Check if build-time configuration exists
-    if let Some(venv) = try_load_build_config(&cache_dir)? {
-        if is_expected_python_version(&venv) && verify_venv(&venv) {
-            return Ok(venv);
-        }
+    if let Some(venv) = try_load_build_config(&cache_dir)?
+        && is_expected_python_version(&venv)
+        && verify_venv(&venv)
+    {
+        return Ok(venv);
     }
 
     // 2. Runtime re-installation (supports binary distribution)
@@ -50,14 +54,14 @@ fn try_load_build_config(cache_dir: &Path) -> Result<Option<VenvInfo>, String> {
         return Ok(None);
     }
 
-    let json = std::fs::read_to_string(&config_path)
-        .map_err(|e| format!("Failed to read config: {}", e))?;
+    let json =
+        std::fs::read_to_string(&config_path).map_err(|e| format!("Failed to read config: {e}"))?;
 
     let config: BuildConfig =
-        serde_json::from_str(&json).map_err(|e| format!("Failed to parse config: {}", e))?;
+        serde_json::from_str(&json).map_err(|e| format!("Failed to parse config: {e}"))?;
 
     Ok(Some(VenvInfo {
-        path: config.venv_path,
+        path:       config.venv_path,
         python_exe: config.python_exe,
     }))
 }
@@ -78,25 +82,25 @@ fn verify_venv(venv: &VenvInfo) -> bool {
 
 fn install_runtime_env(cache_dir: &Path) -> Result<VenvInfo, String> {
     let uv = UvManager::new(cache_dir.to_path_buf())
-        .map_err(|e| format!("Failed to initialize UV: {}", e))?;
+        .map_err(|e| format!("Failed to initialize UV: {e}"))?;
 
     let python_version = compiled_python_version();
     let python = uv
         .ensure_python(python_version)
-        .map_err(|e| format!("Failed to install Python: {}", e))?;
+        .map_err(|e| format!("Failed to install Python: {e}"))?;
 
-    let venv_path = cache_dir.join(format!("venv-py{}", python_version));
+    let venv_path = cache_dir.join(format!("venv-py{python_version}"));
     let venv = uv
         .create_venv(&venv_path, &python)
-        .map_err(|e| format!("Failed to create venv: {}", e))?;
+        .map_err(|e| format!("Failed to create venv: {e}"))?;
 
     uv.install_package(&venv, "ytmusicapi")
-        .map_err(|e| format!("Failed to install ytmusicapi: {}", e))?;
+        .map_err(|e| format!("Failed to install ytmusicapi: {e}"))?;
 
     // Save configuration for next time
     let config = BuildConfig {
         python_version: python.version,
-        venv_path: venv_path.clone(),
+        venv_path,
         python_exe: venv.python_exe.clone(),
     };
     write_build_config(cache_dir, &config);
@@ -104,9 +108,7 @@ fn install_runtime_env(cache_dir: &Path) -> Result<VenvInfo, String> {
     Ok(venv)
 }
 
-fn compiled_python_version() -> &'static str {
-    env!("YTMUSICAPI_COMPILED_PYTHON_VERSION")
-}
+const fn compiled_python_version() -> &'static str { env!("YTMUSICAPI_COMPILED_PYTHON_VERSION") }
 
 fn is_expected_python_version(venv: &VenvInfo) -> bool {
     let expected = compiled_python_version();
@@ -123,8 +125,8 @@ fn is_expected_python_version(venv: &VenvInfo) -> bool {
 #[derive(Serialize, Deserialize)]
 struct BuildConfig {
     python_version: String,
-    venv_path: PathBuf,
-    python_exe: PathBuf,
+    venv_path:      PathBuf,
+    python_exe:     PathBuf,
 }
 
 fn write_build_config(cache_dir: &Path, config: &BuildConfig) {

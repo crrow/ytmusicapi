@@ -2,10 +2,14 @@
 name = "ytmusicapi-uv"
 version = "0.0.1"
 edition.workspace = true
-description = "UV and Python management for ytmusicapi-rs"
+description = "Internal crate for bootstrapping an uv-managed Python runtime for ytmusicapi-rs"
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [dependencies]
 reqwest = { version = "0.12", features = ["blocking", "json"] }

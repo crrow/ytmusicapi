@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use crate::{download, extract, platform, version};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-pub fn install_uv(version: &str, install_dir: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+use crate::{download, extract, platform, version};
+
+pub fn install_uv(version: &str, install_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let target = platform::target_triple();
     let url = download::build_release_url(version, target);
 
@@ -33,7 +34,7 @@ pub fn install_uv(version: &str, install_dir: &PathBuf) -> Result<(), Box<dyn st
     Ok(())
 }
 
-pub fn uv_exists(path: &PathBuf) -> Option<PathBuf> {
+pub fn uv_exists(path: &Path) -> Option<PathBuf> {
     let candidates = [
         path.join("uv"),
         path.join("uv.exe"),

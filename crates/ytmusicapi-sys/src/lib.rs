@@ -364,7 +364,7 @@ fn call_python_callable(
             .map_err(|e| format!("Failed to cast kwargs to dict: {e}"))?;
 
         callable
-            .call((), Some(&kwargs))
+            .call((), Some(kwargs))
             .map_err(|e| format!("Python call failed: {e}"))?
     } else {
         return Err("Args must be an array or object".to_string());

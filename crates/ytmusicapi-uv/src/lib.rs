@@ -25,23 +25,17 @@ pub use manager::{PythonInstallation, UvManager, VenvInfo};
 pub struct UvError(pub String);
 
 impl std::fmt::Display for UvError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.0)
-    }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { write!(f, "{}", self.0) }
 }
 
 impl std::error::Error for UvError {}
 
 impl From<Box<dyn std::error::Error>> for UvError {
-    fn from(e: Box<dyn std::error::Error>) -> Self {
-        UvError(e.to_string())
-    }
+    fn from(e: Box<dyn std::error::Error>) -> Self { UvError(e.to_string()) }
 }
 
 impl From<String> for UvError {
-    fn from(e: String) -> Self {
-        UvError(e)
-    }
+    fn from(e: String) -> Self { UvError(e) }
 }
 
 pub type Result<T> = std::result::Result<T, UvError>;

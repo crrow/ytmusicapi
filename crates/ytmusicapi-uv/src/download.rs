@@ -12,8 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use reqwest::blocking::get;
 use std::io::Cursor;
+
+use reqwest::blocking::get;
 
 pub enum Archive<'a> {
     Zip(Cursor<Vec<u8>>),

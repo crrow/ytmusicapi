@@ -12,9 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-use std::env;
-use std::fs;
-use std::path::PathBuf;
+use std::{env, fs, path::PathBuf};
+
 use pyo3_build_config::get as pyo3_get;
 use ytmusicapi_uv::UvManager;
 
@@ -35,13 +34,14 @@ fn main() {
     let uv = UvManager::new(cache_dir.clone()).expect("Failed to initialize UV");
 
     // Install Python
-    let python_version = env::var("YTMUSICAPI_PYTHON_VERSION").unwrap_or_else(|_| "3.11".to_string());
+    let python_version =
+        env::var("YTMUSICAPI_PYTHON_VERSION").unwrap_or_else(|_| "3.11".to_string());
     let python = uv
         .ensure_python(&python_version)
         .expect("Failed to install Python");
 
     // Create virtual environment
-    let venv_path = cache_dir.join(format!("venv-py{}", python_version));
+    let venv_path = cache_dir.join(format!("venv-py{python_version}"));
     let venv = uv
         .create_venv(&venv_path, &python)
         .expect("Failed to create virtual environment");
@@ -60,10 +60,7 @@ fn main() {
     println!("cargo:rustc-env=PYO3_PYTHON={}", venv.python_exe.display());
     let compiled = pyo3_get().version;
     let compiled_python_version = format!("{}.{}", compiled.major, compiled.minor);
-    println!(
-        "cargo:rustc-env=YTMUSICAPI_COMPILED_PYTHON_VERSION={}",
-        compiled_python_version
-    );
+    println!("cargo:rustc-env=YTMUSICAPI_COMPILED_PYTHON_VERSION={compiled_python_version}");
 
     if let Some(home) = venv.python_exe.parent().and_then(|p| p.parent()) {
         println!("cargo:rustc-env=PYTHON_HOME={}", home.display());
@@ -78,13 +75,26 @@ fn main() {
             if let Ok(entries) = std::fs::read_dir(&lib_dir) {
                 for entry in entries.filter_map(Result::ok) {
                     let path = entry.path();
-                    if path.is_dir() && path.file_name().and_then(|n| n.to_str()).map_or(false, |n| n.starts_with("python")) {
+                    if path.is_dir()
+                        && path
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .is_some_and(|n| n.starts_with("python"))
+                    {
                         // Found pythonX.Y directory
                         if let Ok(config_entries) = std::fs::read_dir(&path) {
                             for config_entry in config_entries.filter_map(Result::ok) {
                                 let config_path = config_entry.path();
-                                if config_path.is_dir() && config_path.file_name().and_then(|n| n.to_str()).map_or(false, |n| n.starts_with("config-")) {
-                                    println!("cargo:rustc-link-search=native={}", config_path.display());
+                                if config_path.is_dir()
+                                    && config_path
+                                        .file_name()
+                                        .and_then(|n| n.to_str())
+                                        .is_some_and(|n| n.starts_with("config-"))
+                                {
+                                    println!(
+                                        "cargo:rustc-link-search=native={}",
+                                        config_path.display()
+                                    );
                                 }
                             }
                         }
@@ -99,9 +109,9 @@ fn main() {
 
     // Save build configuration for runtime use
     let config = BuildConfig {
-        python_version: python.version.clone(),
-        venv_path: venv_path.clone(),
-        python_exe: venv.python_exe.clone(),
+        python_version: python.version,
+        venv_path,
+        python_exe: venv.python_exe,
     };
     write_build_config(&cache_dir, &config);
 }
@@ -109,8 +119,8 @@ fn main() {
 #[derive(serde::Serialize)]
 struct BuildConfig {
     python_version: String,
-    venv_path: PathBuf,
-    python_exe: PathBuf,
+    venv_path:      PathBuf,
+    python_exe:     PathBuf,
 }
 
 fn write_build_config(cache_dir: &PathBuf, config: &BuildConfig) {

@@ -33,6 +33,4 @@ pub fn fetch_latest_uv_version() -> Result<String, Box<dyn std::error::Error>> {
 }
 
 /// Normalize version (remove 'v' prefix)
-pub fn normalize_version(version: &str) -> String {
-    version.trim_start_matches('v').to_string()
-}
+pub fn normalize_version(version: &str) -> String { version.trim_start_matches('v').to_string() }
