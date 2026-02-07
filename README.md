@@ -19,6 +19,31 @@ Native-driver work has been dropped from the current public release scope.
 - `crates/ytmusicapi-types`: generated request/response endpoint types
 - `crates/cmd`: command-line tool for endpoint calls
 
+## Python Runtime Management
+
+This project does not require you to pre-install a specific Python manually.
+`ytmusicapi-sys` manages the runtime in two phases:
+
+1. Build time:
+- `build.rs` uses `uv` to ensure a Python runtime and virtualenv exist.
+- It installs `ytmusicapi` into that virtualenv.
+- It writes runtime metadata to the cache directory.
+
+2. Runtime:
+- On first call, the crate checks cached metadata and validates the virtualenv.
+- If missing or version-mismatched, it re-creates the virtualenv and reinstalls `ytmusicapi`.
+- It configures embedded Python (`PYTHONHOME` and `sys.path`) from `pyvenv.cfg` and detected `site-packages`.
+
+Cache location:
+- Uses `dirs::cache_dir()/ytmusicapi`
+- macOS example: `~/Library/Caches/ytmusicapi`
+- Linux example: `~/.cache/ytmusicapi`
+
+Useful env vars:
+- `YTMUSICAPI_SKIP_SETUP=1`: skip auto setup in build script
+- `YTMUSICAPI_PYTHON_VERSION=3.11`: preferred Python version during build setup
+- `YTMUSICAPI_PYTHONPATH=/custom/path`: prepend extra import path at runtime
+
 ## Quick Start
 
 Prerequisites:
