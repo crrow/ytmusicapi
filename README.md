@@ -20,6 +20,14 @@ Native-driver work has been dropped from the current public release scope.
 - `crates/ytmusicapi-types`: generated request/response endpoint types
 - `crates/cmd`: command-line tool for endpoint calls
 
+## Why This Project
+
+There is already good Rust work in this area, especially [`youtui-rs`](https://github.com/idrees/youtui-rs).
+But some APIs I need are still missing there.
+
+Python `ytmusicapi` currently has the most complete endpoint coverage.
+So I chose a practical path: reuse Python's implementation and wrap it in Rust, instead of rebuilding and maintaining another full parser from scratch.
+
 ## Python Runtime Management
 
 This project does not require you to pre-install a specific Python manually.
