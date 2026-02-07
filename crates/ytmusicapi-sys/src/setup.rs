@@ -34,7 +34,7 @@ fn setup_runtime_env() -> Result<VenvInfo, String> {
 
     // 1. Check if build-time configuration exists
     if let Some(venv) = try_load_build_config(&cache_dir)? {
-        if verify_venv(&venv) {
+        if is_expected_python_version(&venv) && verify_venv(&venv) {
             return Ok(venv);
         }
     }
@@ -80,11 +80,12 @@ fn install_runtime_env(cache_dir: &Path) -> Result<VenvInfo, String> {
     let uv = UvManager::new(cache_dir.to_path_buf())
         .map_err(|e| format!("Failed to initialize UV: {}", e))?;
 
+    let python_version = compiled_python_version();
     let python = uv
-        .ensure_python("3.11")
+        .ensure_python(python_version)
         .map_err(|e| format!("Failed to install Python: {}", e))?;
 
-    let venv_path = cache_dir.join("venv-py3.11");
+    let venv_path = cache_dir.join(format!("venv-py{}", python_version));
     let venv = uv
         .create_venv(&venv_path, &python)
         .map_err(|e| format!("Failed to create venv: {}", e))?;
@@ -101,6 +102,22 @@ fn install_runtime_env(cache_dir: &Path) -> Result<VenvInfo, String> {
     write_build_config(cache_dir, &config);
 
     Ok(venv)
+}
+
+fn compiled_python_version() -> &'static str {
+    env!("YTMUSICAPI_COMPILED_PYTHON_VERSION")
+}
+
+fn is_expected_python_version(venv: &VenvInfo) -> bool {
+    let expected = compiled_python_version();
+    let check = std::process::Command::new(&venv.python_exe)
+        .args([
+            "-c",
+            "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')",
+        ])
+        .output();
+
+    matches!(check, Ok(output) if output.status.success() && String::from_utf8_lossy(&output.stdout).trim() == expected)
 }
 
 #[derive(Serialize, Deserialize)]

@@ -14,7 +14,11 @@
 
 mod setup;
 
-use std::{env, sync::OnceLock};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+    sync::OnceLock,
+};
 
 use pyo3::{
     prelude::*,
@@ -158,10 +162,10 @@ fn configure_python_env(venv: &ytmusicapi_uv::VenvInfo) -> Result<(), String> {
     static PYTHON_ENV_INIT: OnceLock<Result<(), String>> = OnceLock::new();
     PYTHON_ENV_INIT
         .get_or_init(|| {
-            if let Some(home) = venv.python_exe.parent().and_then(|p| p.parent()) {
+            if let Some(home) = python_home_from_venv(venv) {
                 // SAFETY: initialized once before first Python interpreter initialization.
                 unsafe {
-                    env::set_var("PYTHONHOME", home);
+                    env::set_var("PYTHONHOME", &home);
 
                     // Set library path so the runtime can find libpython
                     let lib_dir = home.join("lib");
@@ -208,19 +212,12 @@ fn configure_sys_path(py: Python<'_>, venv: &ytmusicapi_uv::VenvInfo) -> Result<
     let site_packages = if cfg!(windows) {
         venv.path.join("Lib").join("site-packages")
     } else {
-        venv.path.join("lib").join(format!(
-            "python{}.{}",
-            env::var("YTMUSICAPI_PYTHON_VERSION")
-                .unwrap_or_else(|_| "3.11".to_string())
-                .split('.')
-                .next()
-                .unwrap_or("3"),
-            env::var("YTMUSICAPI_PYTHON_VERSION")
-                .unwrap_or_else(|_| "3.11".to_string())
-                .split('.')
-                .nth(1)
-                .unwrap_or("11")
-        )).join("site-packages")
+        detect_venv_site_packages(&venv.path).unwrap_or_else(|| {
+            venv.path
+                .join("lib")
+                .join("python3.11")
+                .join("site-packages")
+        })
     };
 
     if site_packages.exists() {
@@ -229,6 +226,66 @@ fn configure_sys_path(py: Python<'_>, venv: &ytmusicapi_uv::VenvInfo) -> Result<
     }
 
     Ok(())
+}
+
+fn python_home_from_venv(venv: &ytmusicapi_uv::VenvInfo) -> Option<PathBuf> {
+    let cfg_path = venv.path.join("pyvenv.cfg");
+    let text = fs::read_to_string(cfg_path).ok()?;
+    let mut home_bin: Option<PathBuf> = None;
+    let mut version_mm: Option<String> = None;
+
+    for line in text.lines() {
+        let mut parts = line.splitn(2, '=');
+        let key = parts.next()?.trim();
+        let value = parts.next()?.trim();
+        if key.eq_ignore_ascii_case("home") {
+            home_bin = Some(PathBuf::from(value));
+        } else if key.eq_ignore_ascii_case("version_info") {
+            // e.g. "3.14.2" -> "3.14"
+            let mut seg = value.split('.');
+            let major = seg.next().unwrap_or_default();
+            let minor = seg.next().unwrap_or_default();
+            if !major.is_empty() && !minor.is_empty() {
+                version_mm = Some(format!("{major}.{minor}"));
+            }
+        }
+    }
+
+    let home_bin = home_bin?;
+    let base = home_bin.parent()?;
+
+    // Homebrew framework Python stores stdlib under:
+    // <prefix>/Frameworks/Python.framework/Versions/X.Y
+    if let Some(mm) = version_mm {
+        let framework_home = base
+            .join("Frameworks")
+            .join("Python.framework")
+            .join("Versions")
+            .join(mm);
+        if framework_home.exists() {
+            return Some(framework_home);
+        }
+    }
+
+    Some(base.to_path_buf())
+}
+
+fn detect_venv_site_packages(venv_path: &Path) -> Option<PathBuf> {
+    let lib_dir = venv_path.join("lib");
+    let entries = fs::read_dir(lib_dir).ok()?;
+
+    for entry in entries.filter_map(Result::ok) {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = path.file_name()?.to_str()?;
+        if name.starts_with("python3.") {
+            return Some(path.join("site-packages"));
+        }
+    }
+
+    None
 }
 
 fn build_client<'py>(py: Python<'py>, cookie: &str) -> Result<Bound<'py, PyAny>, String> {

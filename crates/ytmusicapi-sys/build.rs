@@ -15,6 +15,7 @@
 use std::env;
 use std::fs;
 use std::path::PathBuf;
+use pyo3_build_config::get as pyo3_get;
 use ytmusicapi_uv::UvManager;
 
 fn main() {
@@ -57,6 +58,12 @@ fn main() {
 
     // Set pyo3 compilation environment variables
     println!("cargo:rustc-env=PYO3_PYTHON={}", venv.python_exe.display());
+    let compiled = pyo3_get().version;
+    let compiled_python_version = format!("{}.{}", compiled.major, compiled.minor);
+    println!(
+        "cargo:rustc-env=YTMUSICAPI_COMPILED_PYTHON_VERSION={}",
+        compiled_python_version
+    );
 
     if let Some(home) = venv.python_exe.parent().and_then(|p| p.parent()) {
         println!("cargo:rustc-env=PYTHON_HOME={}", home.display());
