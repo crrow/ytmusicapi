@@ -20,7 +20,7 @@ ytmusicapi-uv = { path = "../ytmusicapi-uv" }
 
 [build-dependencies]
 ytmusicapi-uv = { path = "../ytmusicapi-uv" }
-pyo3-build-config = { version = "0.27", features = ["resolve-config"] }
+pyo3-build-config = { version = "0.28", features = ["resolve-config"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 dirs.workspace = true
