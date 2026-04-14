@@ -127,7 +127,7 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install cargo-tarpaulin
-        uses: taiki-e/install-action@650c5ca14212efbbf3e580844b04bdccf68dac31 # v2
+        uses: taiki-e/install-action@540824ccd8a9422d415db84e3c93445304896063 # v2
         with:
           tool: cargo-tarpaulin
 
